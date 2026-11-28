@@ -32,10 +32,8 @@ export class TaskCollector extends RegexCollector {
 				}
 			}
 		}
-		if (this.programArgs?.taskDisplay === "by-priority") {
-			tasks.sort((a, b) => TaskCollector.compareTasks(a.content, b.content)
-				|| a.formatted.localeCompare(b.formatted));
-		}
+		tasks.sort((a, b) => TaskCollector.compareTasks(a.content, b.content)
+			|| a.formatted.localeCompare(b.formatted));
 		return tasks.map(task => task.formatted);
 	}
 
