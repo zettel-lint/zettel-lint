@@ -86,6 +86,21 @@ test('empty file has no tasks', () => {
     expect(output).toContain('(A) Alpha undated +due:2020-01-01 => [due:2019-01-01][due:2018-01-01]');
   });
 
+  test('respects ignoreQuoted option when enabled via collector', () => {
+    var sut = new TaskCollector();
+    const content = `
+* [ ] Valid Task
+\`\`\`
+* [ ] Codeblock Task
+\`\`\`
+> * [ ] Quoted Block Task
+"- [ ] Double Quoted Task"
+'- [ ] Single Quoted Task'
+`;
+    expect(sut.collector("test.md", content, { ignoreQuoted: true, taskDisplay: "by-file" })).toEqual(["[ ] Valid Task"]);
+    expect(sut.collector("test.md", content, { ignoreQuoted: false, taskDisplay: "by-file" })).toContain("[ ] Valid Task");
+  });
+
   test('formats tasks grouped by filename', () => {
     const sut = new TaskCollector();
     const formatMethod = (sut as unknown as { formatGroupByFilename: (refs: unknown[]) => string }).formatGroupByFilename.bind(sut);
