@@ -1,6 +1,6 @@
 ---
-created: 2026-11-15T17:50:00.010Z
-modified: 2026-11-15T17:50:00.010Z
+created: 2026-12-01T00:42:11.562Z
+modified: 2026-12-01T00:42:11.562Z
 title: References
 ---
 
@@ -21,7 +21,7 @@ title: References
   * [00000001], [00000000], 
   * No backlinks
 * [Readme][README] = `README.md`:
-  * [00000001], [00000000], [[wiki-links]], [[wiki]], [00000000], 
+  * [00000001], [00000000], [[wiki-links]], 
   * No backlinks
 * [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] = `File with URL @ invalid characters.md`:
   * [[00000000-dummy-file]], 
@@ -47,9 +47,8 @@ title: References
 <summary>Show Orphans</summary>
 
 *  `tasks`: [[xxxxxxxxxxxxx]], 
-*  `README`: [[wiki-links]], [[wiki]], 
+*  `README`: [[wiki-links]], 
 *  `File with URL @ invalid characters`: [[00000000-dummy-file]], 
-*  `CONTRIBUTING`: [[WikiLinks]], [[like-this]], 
 
 </details>
 
@@ -81,44 +80,44 @@ title: References
 * (E) Task tracker - tasks completed per day => [Zettel Linter][tasks] in [[tasks.md]]
 * (Y) Export link as [a flowchart](https://mermaid-js.github.io/mermaid/#/flowchart) - see also Name: [Markdown Links](https://marketplace.visualstudio.com/items?itemName=tchayen.markdown-links) - this may be easier under indexer? => [Zettel Linter][tasks] in [[tasks.md]]
 * (F) Kanban view for Trello-imported notes, one md per board, with tables => [Zettel Linter][tasks] in [[tasks.md]]
-* (B) Task list should include `*.txt` except `done*.txt` (or configurable exclude glob for non-English users) => [Zettel Linter][tasks] in [[tasks.md]]
-* (D) "Soft references" that match filename should show below backlinks - needs to be fast => [Zettel Linter][tasks] in [[tasks.md]]
+* (B) Task list should include         except             (or configurable exclude glob for non-English users) => [Zettel Linter][tasks] in [[tasks.md]]
+* (D)                   that match filename should show below backlinks - needs to be fast => [Zettel Linter][tasks] in [[tasks.md]]
 * (F) Highlight orphaned links and offer to create page => [Zettel Linter][tasks] in [[tasks.md]]
-* (G) Task sort options: ~~By Project (i.e. filename, or by + annotations)~~, ~~by due date~~, ~~by start date~~, ~~by priority~~, ~~alphabetically~~, by context (@ symbols), by List (if multiple `## Tasks` per file) => [Zettel Linter][tasks] in [[tasks.md]]
+* (G) Task sort options: ~~By Project (i.e. filename, or by + annotations)~~, ~~by due date~~, ~~by start date~~, ~~by priority~~, ~~alphabetically~~, by context (@ symbols), by List (if multiple            per file) => [Zettel Linter][tasks] in [[tasks.md]]
 * (G) Format Trello boards as Tables of Content, not 2D tables? => [Zettel Linter][tasks] in [[tasks.md]]
 * (H) Sort all tasks by priority then due date (cli options for this?) - letters, then checkbox then others => [Zettel Linter][tasks] in [[tasks.md]]
 * (H) Create indexer for notes with a list: header for blogging/Trello imports. => [Zettel Linter][tasks] in [[tasks.md]]
-* (L) Add anchored links from pages with tags to a collection page, and generate tag meta pages alongside references.md `tag-blog.md` for example (can then use these instead of a separate tag section in references?) => [Zettel Linter][tasks] in [[tasks.md]]
-* (A) Implement `id-to-wiki-links` rule in `zl fix` to convert numeric `[id]` links to wiki-links (migrating `-w, --wiki-links-from-id` from `zl notes`) => [Zettel Linter][tasks] in [[tasks.md]]
-* (A) Formally deprecate/remove `zl notes` subcommand and update documentation and CLI tests => [Zettel Linter][tasks] in [[tasks.md]]
+* (L) Add anchored links from pages with tags to a collection page, and generate tag meta pages alongside references.md               for example (can then use these instead of a separate tag section in references?) => [Zettel Linter][tasks] in [[tasks.md]]
+* (A) Implement                    rule in          to convert numeric        links to wiki-links (migrating                            from           ) => [Zettel Linter][tasks] in [[tasks.md]]
+* (A) Formally deprecate/remove            subcommand and update documentation and CLI tests => [Zettel Linter][tasks] in [[tasks.md]]
 * (C) *-Daily files should have a title like YYYY-MM-DD => [Zettel Linter][tasks] in [[tasks.md]]
 * (C) Allow prefix links (e.g. only link to day, not day time) if the prefix is unambiguous => [Zettel Linter][tasks] in [[tasks.md]]
 * (C) Allow timestamp ids, with or without dashes, and match file that starts with that id, with whatever following content is meaningful => [Zettel Linter][tasks] in [[tasks.md]]
-* (D) Find "Related notes" - grep for note title, tags (without #) and any titles within new notes => [Zettel Linter][tasks] in [[tasks.md]]
+* (D) Find                 - grep for note title, tags (without #) and any titles within new notes => [Zettel Linter][tasks] in [[tasks.md]]
 * (D) accept filename list (e.g. changed since last commit) and only process those => [Zettel Linter][tasks] in [[tasks.md]]
 * (D) Don't try and save file on the fly. collect references then dump in a writefile at the end => [Zettel Linter][tasks] in [[tasks.md]]
 * (D) Find and link dates to dailies => [Zettel Linter][tasks] in [[tasks.md]]
 * (E) Expand prefix links (e.g. only link to day, not day time) to canonical form if the prefix is unambiguous => [Zettel Linter][tasks] in [[tasks.md]]
 * (E) Turn [Titles] links into [[xxxxxxxxxxxxx]] links => [Zettel Linter][tasks] in [[tasks.md]]
 * (E) Extend classes to support notes => [Zettel Linter][tasks] in [[tasks.md]]
-* (H) Output links to `## Links` section at bottom of each note : only needed if not using wiki-links => [Zettel Linter][tasks] in [[tasks.md]]
+* (H) Output links to            section at bottom of each note : only needed if not using wiki-links => [Zettel Linter][tasks] in [[tasks.md]]
 * (J) Automatically add yaml header to notes => [Zettel Linter][tasks] in [[tasks.md]]
 * (L) Support pages in a hierarchy, but allow page links to only reference leaf text (use namespacing rules) => [Zettel Linter][tasks] in [[tasks.md]]
 * (P) Automatically generate bidirectional links when saving/committing markdown files => [Zettel Linter][tasks] in [[tasks.md]]
 * (E) send daily tasks email (todo.txt, waiting.txt, due: ) every night => [Zettel Linter][tasks] in [[tasks.md]]
-* (E) Send "Related notes" email / add to daily for each file recently added => [Zettel Linter][tasks] in [[tasks.md]]
-* (M) Automatically copy #Recurring #Template into new notes (use `recurrence-frequency:` header?) => [Zettel Linter][tasks] in [[tasks.md]]
-* (X) Automatically generate "today" file in `daily` folder if it doesn't exist => [Zettel Linter][tasks] in [[tasks.md]]
-* (Y) Automatically pull in tasks `due:2020-05-19` into the daily journal, as a checklist, in a #ToDo section => [Zettel Linter][tasks] in [[tasks.md]]
+* (E) Send                 email / add to daily for each file recently added => [Zettel Linter][tasks] in [[tasks.md]]
+* (M) Automatically copy #Recurring #Template into new notes (use                         header?) => [Zettel Linter][tasks] in [[tasks.md]]
+* (X) Automatically generate         file in         folder if it doesn't exist => [Zettel Linter][tasks] in [[tasks.md]]
+* (Y) Automatically pull in tasks                  into the daily journal, as a checklist, in a #ToDo section => [Zettel Linter][tasks] in [[tasks.md]]
 * (Y) Sync checklist from journal back to todo.txt file? => [Zettel Linter][tasks] in [[tasks.md]]
 * (Y) Add an email action when the daily is created => [Zettel Linter][tasks] in [[tasks.md]]
-* (Z) Folders for journal use `daily/year/month/day` for cleaner organisation & limit file count => [Zettel Linter][tasks] in [[tasks.md]]
+* (Z) Folders for journal use                        for cleaner organisation & limit file count => [Zettel Linter][tasks] in [[tasks.md]]
 * (Z) Bullet journal mode ; :warning::small_orange_diamond::negative_squared_cross_mark::arrow_right::arrow_left::radio_button: etc => [Zettel Linter][tasks] in [[tasks.md]]
 * (C) Daily Todo.txt full and done.txt diff email from GitHub => [Zettel Linter][tasks] in [[tasks.md]]
 * (D) Check all +links are followed by a valid note:link => [Zettel Linter][tasks] in [[tasks.md]]
 * (E) Archive anything older than 7 days in done.txt => [Zettel Linter][tasks] in [[tasks.md]]
 * (E) Add quick ability to add other tasks? => [Zettel Linter][tasks] in [[tasks.md]]
-* (F) Generate Todo.txt compatible files (is there a `.md` version?) => [Zettel Linter][tasks] in [[tasks.md]]
+* (F) Generate Todo.txt compatible files (is there a       version?) => [Zettel Linter][tasks] in [[tasks.md]]
 * (F) Allow todo.txt style projects to link to note +project-link => [Zettel Linter][tasks] in [[tasks.md]]
 * (G) Interactive mode : select tasks for daily => [Zettel Linter][tasks] in [[tasks.md]]
 * (H) Move completed tasks from archive to daily log => [Zettel Linter][tasks] in [[tasks.md]]
