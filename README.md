@@ -176,7 +176,7 @@ Each note has the following properties:
 * `urifilename` - URL-encoded `filename` (`encodeURIComponent`), safe for links when filenames contain spaces or special characters (such as `@`)
 * `wikiname` - filename without the last 3 characters, which turns a `.md` file into its wiki reference.
 * `fullpath` - path to the file relative to the indexed root
-* `uripath` - URL-encoded `fullpath` (`encodeURIComponent`), safe for Markdown reference link targets
+* `uripath` - `fullpath` URL-encoded one segment at a time, preserving `/` and `@`, for Markdown reference link targets
 * `title` - taken from YAML top matter, the first `# H1 header` or the filename, in that order
 * `data` - the collection of matches by this collector in this file
 

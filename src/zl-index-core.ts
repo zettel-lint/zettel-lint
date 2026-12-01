@@ -42,7 +42,7 @@ export async function collectFromFile(filename: FilePath, program: ZlIndexOption
     filename: name,
     urifilename: encodeURIComponent(name),
     fullpath: filename,
-    uripath: encodeURIComponent(filename),
+    uripath: filename.split("/").map(segment => encodeURIComponent(segment).replace(/%40/g, "@")).join("/"),
     wikiname: name ? name.slice(0, -3) : name,
     title: capturedTitle && capturedTitle.length > 0 ? capturedTitle : fallbackTitle,
     matchData,
