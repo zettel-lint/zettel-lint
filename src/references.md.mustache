@@ -58,7 +58,7 @@ title: References
 <summary>Show Tasks</summary>
 
 {{#Tasks}}
-* {{{key}}} =>{{#value}} [{{{title}}}][{{id}}]{{/value}}
+* {{{key}}} =>{{#value}} [{{{title}}}][{{id}}] in [[{{urifilename}}]]{{/value}}
 {{/Tasks}}
 
 </details>
@@ -66,5 +66,5 @@ title: References
 ## References
 
 {{#notes}}
-[{{id}}]: {{{fullpath}}} ({{`title}})
+[{{id}}]: {{uripath}} ({{`title}})
 {{/notes}}
