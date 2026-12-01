@@ -6,6 +6,7 @@ import { WikiCollector } from '../../collectors/WikiCollector';
 import { describe, expect, test } from 'vitest';
 import { Collector } from '../../collectors/Collector';
 import { formatData } from '../../types';
+import path from 'node:path';
 
 // Dummy Collector for testing
 class DummyCollector extends Collector {
@@ -178,62 +179,62 @@ title: References
   });
 
   test('templator can create reference links', () => {
-    var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', title: 'Readme', fullpath:'', matchData:{}}]);
+    var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', urifilename: 'README.md', title: 'Readme', fullpath:'', uripath: 'README.md', matchData:{}}]);
     expect(sut.render("{{#notes}}[{{id}}]: {{{filename}}} ({{title}}){{/notes}}", new Date("2021-01-01"), new Date("2021-01-01"))).toBe("[README]: ./README.md (Readme)");
   });
 
   test('templator can create filter reference links to only those that are used', () => {
-    var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', title: 'Readme', fullpath:'', matchData:{}},{id: 'linkToREADME', wikiname: 'linkToREADME', filename: './LinkToREADME.md', title: 'Link to Readme', fullpath:'', matchData:{'Links': ['README']}}]);
+    var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', urifilename: 'README.md', title: 'Readme', fullpath:'', uripath: 'README.md', matchData:{}},{id: 'linkToREADME', wikiname: 'linkToREADME', filename: './LinkToREADME.md', urifilename: 'LinkToREADME.md', title: 'Link to Readme', fullpath:'', uripath: 'LinkToREADME.md', matchData:{'Links': ['README']}}]);
     expect(sut.render("{{#references}}[{{id}}]: {{{filename}}} ({{title}}){{/references}}", new Date("2021-01-01"), new Date("2021-01-01"))).toBe("[README]: ./README.md (Readme)");
   });
 
   test('templator can create wiki links', () => {
-    var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', title: 'Readme', fullpath:'', matchData:{}}]);
+    var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', urifilename: 'README.md', title: 'Readme', fullpath:'', uripath: 'README.md', matchData:{}}]);
     expect(sut.render("{{#notes}}[[{{wikiname}}]]{{/notes}}", new Date("2021-01-01"), new Date("2021-01-01"))).toBe("[[README]]");
   });
 
   test('templator can create task links', () => {
-    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', matchData:{"Tasks": ["(A) Do the thing"]}}], [new TaskCollector]);
+    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md', matchData:{"Tasks": ["(A) Do the thing"]}}], [new TaskCollector]);
     expect(sut.render("{{#Tasks}}* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{/value}}{{/Tasks}}")).toBe("* (A) Do the thing => [My Project][project]");
   });
 
   test('templator can create multiple task links', () => {
-    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', matchData:{"Tasks": ["(A) Do the thing", "(B) Do the other thing"]}}], [new TaskCollector]);
+    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md', matchData:{"Tasks": ["(A) Do the thing", "(B) Do the other thing"]}}], [new TaskCollector]);
     expect(sut.render("{{#Tasks}}* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{/value}} \n{{/Tasks}}")).toBe("* (A) Do the thing => [My Project][project] \n* (B) Do the other thing => [My Project][project] \n");
   });
 
   test('templator can filter task links', () => {
-    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', matchData:{"Tasks": ["(A) Do the thing", "(B) Do the other thing"]}}], [new TaskCollector]);
+    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md', matchData:{"Tasks": ["(A) Do the thing", "(B) Do the other thing"]}}], [new TaskCollector]);
     expect(sut.render("{{?Tasks/\(A\)/}}* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{/value}} \n{{/?Tasks}}")).toBe("* (A) Do the thing => [My Project][project] \n");
   });
 
   test('templator can sort alphabetically', () => {
-    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', matchData:{"Tasks": ["(A) Do the thing","(C) Do the last thing due:2020-01-01","(B) Do the other thing due:2021-01-01"]}}], [new TaskCollector]);
+    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md', matchData:{"Tasks": ["(A) Do the thing","(C) Do the last thing due:2020-01-01","(B) Do the other thing due:2021-01-01"]}}], [new TaskCollector]);
     expect(sut.render("{{?Tasks?sort()//}}* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{/value}} \n{{/?Tasks}}")).toBe("* (A) Do the thing => [My Project][project] \n* (B) Do the other thing due:2021-01-01 => [My Project][project] \n* (C) Do the last thing due:2020-01-01 => [My Project][project] \n");
   });
 
   test('templator can sort by key', () => {
-    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', matchData:{"Tasks": ["(A) Do the thing","(C) Do the last thing due:2020-01-01","(B) Do the other thing due:2021-01-01"]}}], [new TaskCollector]);
+    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md', matchData:{"Tasks": ["(A) Do the thing","(C) Do the last thing due:2020-01-01","(B) Do the other thing due:2021-01-01"]}}], [new TaskCollector]);
     expect(sut.render("{{?Tasks?sort(due)//}}* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{/value}} \n{{/?Tasks}}")).toBe("* (C) Do the last thing due:2020-01-01 => [My Project][project] \n* (B) Do the other thing due:2021-01-01 => [My Project][project] \n* (A) Do the thing => [My Project][project] \n");
   });
 
   test('templator can create multiple tag links', () => {
-    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', matchData:{"Tags": ["#atag", "#btag"]}},
-        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', title: 'My Work', fullpath:'', matchData:{"Tags": ["#atag"]}}],
+    var sut = new Templator([{id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md', matchData:{"Tags": ["#atag", "#btag"]}},
+        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', urifilename: 'work-tasks.md', title: 'My Work', fullpath:'', uripath: 'work-tasks.md', matchData:{"Tags": ["#atag"]}}],
         [new TagCollector]);
-    expect(sut.render("{{#Tags}}\n* {{key}} : {{#value}}[{{{title}}}][{{id}}],{{/value}}\n{{/Tags}}")).toBe("* #atag : [My Project][project],[My Work][work],\n* #btag : [My Project][project],\n");
+    expect(sut.render("{{#Tags}}\n* {{key}} : {{#value}}[{{{title}}}][{{id}}] - [[{{urifilename}}]],{{/value}}\n{{/Tags}}")).toBe("* #atag : [My Project][project] - [[project-tasks.md]],[My Work][work] - [[work-tasks.md]],\n* #btag : [My Project][project] - [[project-tasks.md]],\n");
   });
 
   test('templator accepts escape and query operators', () => {
     var sut = new Templator([
-        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', title: 'My - (Other) Work', fullpath:'', matchData:{"Contexts": ["@work"]}}],
+        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', urifilename: 'work-tasks.md', title: 'My - (Other) Work', fullpath:'', uripath: 'work-tasks.md', matchData:{"Contexts": ["@work"]}}],
         [new ContextCollector]);
     expect(sut.enhance("This {{?query//search//}} has an escaped {{`title}}{{/?query}}")).toBe("This {{#query_filter}}{{`query//search//`}} has an escaped {{#markdown_escape}}{{title}}{{/markdown_escape}}{{/query_filter}}");
   });
 
   test('templator escapes markdown', () => {
     var sut = new Templator([
-        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', title: 'My - (Other)side (Work)', fullpath:'', matchData:{"Contexts": ["@work"]}}],
+        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', urifilename: 'work-tasks.md', title: 'My - (Other)side (Work)', fullpath:'', uripath: 'work-tasks.md', matchData:{"Contexts": ["@work"]}}],
         [new ContextCollector]);
     expect(sut.render("{{#Contexts}}\n* {{key}} : {{#value}}[{{{`title}}}][{{id}}] ({{{`title}}}),{{/value}}\n{{/Contexts}}")).toBe("* @work : [My - &lpar;Other&rpar;side &lpar;Work&rpar;][work] (My - &lpar;Other&rpar;side &lpar;Work&rpar;),\n");
   });
@@ -252,12 +253,12 @@ title: References
 
   test('full template matches reference', () => {
     var sut = new Templator(
-      [ {id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', title: 'My Project', fullpath:'', 
+      [ {id: 'project', wikiname: 'project-tasks', filename: './project-tasks.md', urifilename: 'project-tasks.md', title: 'My Project', fullpath:'', uripath: 'project-tasks.md',
           matchData:{
             "Tags": ["#atag", "#btag"],
             "Links": ["[work]"],
             "Contexts": ["@work"]}},
-        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', title: 'My Work', fullpath:'', 
+        {id: 'work', wikiname: 'work-tasks', filename: './work-tasks.md', urifilename: 'work-tasks.md', title: 'My Work', fullpath:'', uripath: 'work-tasks.md', 
           matchData:{
             "Tags": ["#atag"],
             "Links": ["[Not a link]", "[Orphaned link]"],
@@ -297,28 +298,28 @@ title: References
     });
 
     test('should render notes as reference links', () => {
-      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Note 1', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Note 1', fullpath: '', uripath: 'n1.md', matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}[{{id}}]: {{{filename}}} ({{title}}){{/notes}}")).toBe("[n1]: ./n1.md (Note 1)");
     });
 
     test('should render wiki links', () => {
-      const notes = [{id: 'n2', wikiname: 'n2', filename: './n2.md', title: 'Note 2', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n2', wikiname: 'n2', filename: './n2.md', urifilename: 'n2.md', title: 'Note 2', fullpath: '', uripath: 'n2.md', matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}[[{{wikiname}}]]{{/notes}}")).toBe("[[n2]]");
     });
 
     test('should escape markdown in title', () => {
-      const notes = [{id: 'n3', wikiname: 'n3', filename: './n3.md', title: 'Title (with) parens', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n3', wikiname: 'n3', filename: './n3.md', urifilename: 'n3.md', title: 'Title (with) parens', fullpath: '', uripath: 'n3.md',   matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("Title &lpar;with&rpar; parens");
     });
 
     test('should filter orphans correctly', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {'Links': ['x']} as {[collector: string]: string[]}},
-        {id: 'c', wikiname: 'c', filename: './c.md', title: 'C', fullpath: '', matchData: {}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {'Links': ['x']} as {[collector: string]: string[]}},
+        {id: 'c', wikiname: 'c', filename: './c.md', urifilename: 'c.md', title: 'C', fullpath: '', uripath: 'c.md', matchData: {}}
       ];
       const sut = new Templator(notes);
       // Note 'b' has orphan links (references non-existent 'x')
@@ -330,8 +331,8 @@ title: References
 
     test('should render references (notes that are referenced)', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {'Links': ['a']} as {[collector: string]: string[]}},
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {'Links': ['a']} as {[collector: string]: string[]}},
       ];
       const sut = new Templator(notes);
       // Only 'a' is referenced
@@ -340,8 +341,8 @@ title: References
 
     test('should support custom collectors and expose their data', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo', 'bar']}},
-        {id: 'y', wikiname: 'y', filename: './y.md', title: 'Y', fullpath: '', matchData: {Dummy: ['foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo', 'bar']}},
+        {id: 'y', wikiname: 'y', filename: './y.md', urifilename: 'y.md', title: 'Y', fullpath: '', uripath: 'y.md', matchData: {Dummy: ['foo']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -361,8 +362,8 @@ title: References
 
     test('should support query_filter for filtering', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo', 'bar']}},
-        {id: 'y', wikiname: 'y', filename: './y.md', title: 'Y', fullpath: '', matchData: {Dummy: ['foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo', 'bar']}},
+        {id: 'y', wikiname: 'y', filename: './y.md', urifilename: 'y.md', title: 'Y', fullpath: '', uripath: 'y.md', matchData: {Dummy: ['foo']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -401,7 +402,7 @@ title: References
     });
 
     test('should handle undefined collectors', () => {
-      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Note 1', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Note 1', fullpath: '', uripath: 'n1.md', matchData: {}}];
       const sut = new Templator(notes, undefined);
       expect(sut.render("{{#notes}}{{id}}{{/notes}}")).toBe("n1");
     });
@@ -413,8 +414,8 @@ title: References
 
     test('getOrphans should handle notes with no Links in matchData', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {}}
       ];
       const sut = new Templator(notes);
       expect(sut.render("{{#Orphans}}{{key}}{{/Orphans}}")).toBe("");
@@ -422,7 +423,7 @@ title: References
 
     test('getOrphans should handle notes with empty Links array', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {'Links': [] as string[]}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {'Links': [] as string[]}}
       ];
       const sut = new Templator(notes);
       expect(sut.render("{{#Orphans}}{{key}}{{/Orphans}}")).toBe("");
@@ -430,7 +431,7 @@ title: References
 
     test('getOrphans should handle multiple orphans in single note', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {'Links': ['[x]', '[y]', '[z]'] as string[]}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {'Links': ['[x]', '[y]', '[z]'] as string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}: {{#value}}{{id}},{{/value}};{{/Orphans}}");
@@ -442,8 +443,8 @@ title: References
 
     test('getOrphans should handle mixed valid and orphaned links', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {'Links': ['[a]', '[orphan]']}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {'Links': ['[a]', '[orphan]']}}
       ];
       const sut = new Templator(notes as any);
       const result = sut.render("{{#Orphans}}{{key}}: {{#value}}{{id}},{{/value}};{{/Orphans}}");
@@ -454,7 +455,7 @@ title: References
 
     test('getOrphans should use filename when id is undefined', () => {
       const notes = [
-        {id: undefined as any, wikiname: 'x', filename: 'file.md', title: 'X', fullpath: '', matchData: {'Links': ['[orphan]'] as string[]}}
+        {id: undefined as any, wikiname: 'x', filename: 'file.md', urifilename: 'file.md', title: 'X', fullpath: '', uripath: 'file.md', matchData: {'Links': ['[orphan]'] as string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}};{{/Orphans}}");
@@ -463,7 +464,7 @@ title: References
 
     test('getOrphans should use empty string when id and filename are undefined', () => {
       const notes = [
-        {id: undefined as any, wikiname: 'x', filename: undefined as any, title: 'X', fullpath: '', matchData: {'Links': ['[orphan]'] as string[]}}
+        {id: undefined as any, wikiname: 'x', filename: undefined as any, urifilename: undefined as any, title: 'X', fullpath: '', uripath: '', matchData: {'Links': ['[orphan]'] as string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}};{{/Orphans}}");
@@ -472,8 +473,8 @@ title: References
 
     test('references should handle notes with Links containing brackets', () => {
       const notes = [
-        {id: 'target', wikiname: 'target', filename: './target.md', title: 'Target', fullpath: '', matchData: {}},
-        {id: 'source', wikiname: 'source', filename: './source.md', title: 'Source', fullpath: '', matchData: {'Links': ['[target]']}}
+        {id: 'target', wikiname: 'target', filename: './target.md', urifilename: 'target.md', title: 'Target', fullpath: '', uripath: 'target.md', matchData: {}},
+        {id: 'source', wikiname: 'source', filename: './source.md', urifilename: 'source.md', title: 'Source', fullpath: '', uripath: 'source.md', matchData: {'Links': ['[target]']}}
       ];
       const sut = new Templator(notes as any);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
@@ -482,26 +483,26 @@ title: References
 
     test('references should handle empty matchData', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}}
       ];
       const sut = new Templator(notes);
       expect(sut.render("{{#references}}{{id}}{{/references}}")).toBe("");
     });
 
     test('markdown_escape should handle text with no parentheses', () => {
-      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Simple Title', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Simple Title', fullpath: '', uripath: 'n1.md', matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("Simple Title");
     });
 
     test('markdown_escape should handle text with multiple parentheses', () => {
-      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', title: '(a) (b) (c)', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: '(a) (b) (c)', fullpath: '', uripath: 'n1.md', matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("&lpar;a&rpar; &lpar;b&rpar; &lpar;c&rpar;");
     });
 
     test('markdown_escape should handle nested parentheses', () => {
-      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', title: '(a(b)c)', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: '(a(b)c)', fullpath: '', uripath: 'n1.md', matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("&lpar;a&lpar;b&rpar;c&rpar;");
     });
@@ -532,7 +533,7 @@ title: References
 
     test('query_filter should match all items with empty regex', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo', 'bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo', 'bar']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -543,7 +544,7 @@ title: References
 
     test('query_filter with sort should handle items without the sort key', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {'Tasks': ['Task without due', 'Task due:2021-01-01'] as string[]}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {'Tasks': ['Task without due', 'Task due:2021-01-01'] as string[]}}
       ];
       const sut = new Templator(notes, [new TaskCollector]);
       const result = sut.render("{{?Tasks?sort(due)//}}{{key}};{{/?Tasks}}");
@@ -554,7 +555,7 @@ title: References
 
     test('query_filter should handle complex regex patterns', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo123', 'bar456', 'baz']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo123', 'bar456', 'baz']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -589,7 +590,7 @@ title: References
 
     test('query_filter should increment queryCount for each use', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -600,8 +601,8 @@ title: References
 
     test('should handle notes with all valid links (no orphans)', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {'Links': ['[a]']}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {'Links': ['[a]']}}
       ];
       const sut = new Templator(notes as any);
       expect(sut.render("{{#Orphans}}{{key}}{{/Orphans}}")).toBe("");
@@ -609,7 +610,7 @@ title: References
 
     test('should handle collectors extracting data from files', () => {
       const notes = [
-        {id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Note 1', fullpath: '', matchData: {'Tags': ['#tag1', '#tag2'] as string[]}}
+        {id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Note 1', fullpath: '', uripath: 'n1.md', matchData: {'Tags': ['#tag1', '#tag2'] as string[]}}
       ];
       const sut = new Templator(notes, [new TagCollector]);
       expect(sut.data.has('Tags')).toBe(true);
@@ -627,7 +628,7 @@ title: References
 
     test('should handle case insensitive function name in query_filter', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['a', 'c', 'b']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['a', 'c', 'b']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -638,7 +639,7 @@ title: References
 
     test('query_filter with sort and args should parse args correctly', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {'Tasks': ['(A) Task pri:1', '(B) Task pri:2', '(C) Task'] as string[]}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {'Tasks': ['(A) Task pri:1', '(B) Task pri:2', '(C) Task'] as string[]}}
       ];
       const sut = new Templator(notes, [new TaskCollector]);
       const result = sut.render("{{?Tasks?sort(pri)//}}{{key}};{{/?Tasks}}");
@@ -652,7 +653,7 @@ title: References
 
     test('orphans value should contain proper formatData structure', () => {
       const notes = [
-        {id: 'source', wikiname: 'source', filename: './source.md', title: 'Source', fullpath: '', matchData: {'Links': ['[missing]'] as string[]}}
+        {id: 'source', wikiname: 'source', filename: './source.md', urifilename: 'source.md', title: 'Source', fullpath: '', uripath: 'source.md',     matchData: {'Links': ['[missing]'] as string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{#value}}id={{id}},title={{title}},filename={{filename}};{{/value}}{{/Orphans}}");
@@ -663,7 +664,7 @@ title: References
 
     test('orphans value bag should contain reference to source note', () => {
       const notes = [
-        {id: 'source', wikiname: 'source', filename: './source.md', title: 'Source', fullpath: '', matchData: {'Links': ['[missing]'] as string[]}}
+        {id: 'source', wikiname: 'source', filename: './source.md', urifilename: 'source.md', title: 'Source', fullpath: '', uripath: 'source.md', matchData: {'Links': ['[missing]'] as string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{#value}}{{#bag}}{{id}},{{/bag}}{{/value}}{{/Orphans}}");
@@ -673,7 +674,7 @@ title: References
   describe('Templator regex error handling in query_filter', () => {
     test('should handle invalid regex pattern with unclosed bracket', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo', '#bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo', '#bar']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -686,7 +687,7 @@ title: References
 
     test('should handle invalid regex pattern with unclosed parenthesis', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -699,7 +700,7 @@ title: References
 
     test('should handle invalid regex pattern with invalid escape sequence', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -711,7 +712,7 @@ title: References
 
     test('should handle invalid regex pattern with invalid quantifier', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -724,7 +725,7 @@ title: References
 
     test('should handle valid complex regex pattern', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo', '#bar', '#foobar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo', '#bar', '#foobar']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -738,7 +739,7 @@ title: References
 
     test('should handle empty filter string as valid regex', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo', '#bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo', '#bar']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -751,7 +752,7 @@ title: References
 
     test('should handle regex with special characters properly escaped', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo.bar', '#foo-bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo.bar', '#foo-bar']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -764,7 +765,7 @@ title: References
 
     test('should handle regex error with sorting function', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo', '#bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo', '#bar']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -776,7 +777,7 @@ title: References
 
     test('should handle valid regex with sorting function', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#zebra', '#apple', '#banana']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#zebra', '#apple', '#banana']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -791,7 +792,7 @@ title: References
   describe('Templator edge cases and boundary conditions', () => {
     test('should handle notes with no matchData', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}{{/Orphans}}");
@@ -812,7 +813,7 @@ title: References
 
     test('should handle notes with undefined id', () => {
       const notes = [
-        {id: undefined as any, wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {}}
+        {id: undefined as any, wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#notes}}[{{id}}]{{/notes}}");
@@ -821,8 +822,8 @@ title: References
 
     test('should handle orphans with no filename', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: undefined as any, title: 'A', fullpath: '', matchData: {} as {[collector: string]: string[]}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {Links: ['[missing]']} as {[collector: string]: string[]}}
+        {id: 'a', wikiname: 'a', filename: undefined as any, urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {Links: ['[missing]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}:{{#value}}{{id}},{{/value}};{{/Orphans}}");
@@ -831,18 +832,18 @@ title: References
 
     test('should handle multiple orphaned links in single note', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {} as {[collector: string]: string[]}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {Links: ['[x]', '[y]', '[z]']} as {[collector: string]: string[]}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {Links: ['[x]', '[y]', '[z]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}:{{#value}}{{id}},{{/value}};{{/Orphans}}");
-      expect(result).toBe("b:[x],[y],[z],;");
+      expect(result).toBe("b:[x],[y],[z],;")
     });
 
     test('should handle mix of existing and orphaned links', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {} as {[collector: string]: string[]}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {Links: ['[a]', '[missing]', '[a]']} as {[collector: string]: string[]}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {Links: ['[a]', '[missing]', '[a]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}:{{#value}}{{id}},{{/value}};{{/Orphans}}");
@@ -852,8 +853,8 @@ title: References
 
     test('should handle references when no notes link to anything', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
@@ -862,7 +863,7 @@ title: References
 
     test('should handle note that references itself', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {Links: ['a']}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {Links: ['a']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
@@ -878,7 +879,7 @@ title: References
 
     test('should handle sorting by non-existent key', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo', '#bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo', '#bar']} as {[collector: string]: string[]}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -891,7 +892,7 @@ title: References
 
     test('should handle multiple consecutive filters', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo', '#bar', '#baz']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo', '#bar', '#baz']} as {[collector: string]: string[]}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -928,7 +929,7 @@ title: References
 
     test('should handle note with empty Links array', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {Links: []}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {Links: []}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}{{/Orphans}}");
@@ -937,7 +938,7 @@ title: References
 
     test('should handle complex nested template structure', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#important']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#important']}}
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -949,8 +950,8 @@ title: References
     // Tests for the regex fix: [^]* -> [\s\S]*
     test('query_filter should handle multiline filter patterns', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo\nbar', 'baz']}},
-        {id: 'y', wikiname: 'y', filename: './y.md', title: 'Y', fullpath: '', matchData: {Dummy: ['single']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo\nbar', 'baz']}},
+        {id: 'y', wikiname: 'y', filename: './y.md', urifilename: 'y.md', title: 'Y', fullpath: '', uripath: 'y.md', matchData: {Dummy: ['single']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -965,7 +966,7 @@ title: References
 
     test('query_filter should handle complex regex patterns with special characters', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {Dummy: ['test-123', 'test.456', 'test_789']}},
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {Dummy: ['test-123', 'test.456', 'test_789']}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -979,7 +980,7 @@ title: References
 
     test('query_filter should handle empty filter patterns', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo', 'bar']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo', 'bar']} as {[collector: string]: string[]}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -992,7 +993,7 @@ title: References
 
     test('query_filter should handle filters with newlines and special chars', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['line1\nline2', 'single']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['line1\nline2', 'single']} as {[collector: string]: string[]}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1016,7 +1017,7 @@ title: References
 
     test('should handle notes with missing optional fields', () => {
       const notes = [
-        {id: 'x', wikiname: '', filename: undefined as any, title: '', fullpath: '', matchData: {}},
+        {id: 'x', wikiname: '', filename: undefined as any, urifilename: '', title: '', fullpath: '', uripath: '', matchData: {}},
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#notes}}[{{id}}]{{/notes}}");
@@ -1025,7 +1026,7 @@ title: References
 
     test('should handle collectors with no matching data', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1035,7 +1036,7 @@ title: References
 
     test('should handle multiple different collectors', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#tag1'], Contexts: ['@work']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#tag1'], Contexts: ['@work']}},
       ];
       const collector1 = new TagCollector();
       const collector2 = new ContextCollector();
@@ -1049,16 +1050,25 @@ title: References
 
     test('should escape markdown special characters correctly', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'Title (with) (multiple) (parens)', fullpath: '', matchData: {}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'Title (with) (multiple) (parens)', fullpath: '', uripath: 'x.md', matchData: {}},
       ];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("Title &lpar;with&rpar; &lpar;multiple&rpar; &lpar;parens&rpar;");
     });
 
+    test('should URL encode special characters correctly', () => {
+      const filename = 'A Filename with spaces and \\ special @ characters.md'
+      const notes = [
+        {id: 'x', wikiname: 'x', filename: filename, urifilename: encodeURIComponent(filename), title: 'Title with parens', fullpath: `.${path.sep}${filename}`, uripath: `.${path.sep}${encodeURIComponent(filename)}`, matchData: {}},
+      ];
+      const sut = new Templator(notes);
+      expect(sut.render("{{#notes}}{{{urifilename}}}{{/notes}}")).toBe("A%20Filename%20with%20spaces%20and%20%5C%20special%20%40%20characters.md");
+    });
+
     test('should handle orphans with no links', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {}},
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {}},
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}{{/Orphans}}");
@@ -1067,8 +1077,8 @@ title: References
 
     test('should handle references with circular links', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {'Links': ['b']} as {[collector: string]: string[]}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {'Links': ['a']} as {[collector: string]: string[]}},
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {'Links': ['b']} as {[collector: string]: string[]}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {'Links': ['a']} as {[collector: string]: string[]}},
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
@@ -1082,7 +1092,7 @@ title: References
 
     test('should handle sort with empty args', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['zebra', 'alpha', 'beta']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['zebra', 'alpha', 'beta']}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1094,7 +1104,7 @@ title: References
 
     test('should handle sort with non-existent key', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['item:value', 'other']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['item:value', 'other']}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1105,7 +1115,7 @@ title: References
 
     test('should handle nested template syntax', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#tag1']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#tag1']}},
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -1140,7 +1150,7 @@ title: References
 
     test('should handle filter with regex metacharacters', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['(A)', '[B]', '{C}']}},
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['(A)', '[B]', '{C}']}},
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1167,8 +1177,8 @@ title: References
 
     test('should handle getOrphans with mixed reference patterns', () => {
       const notes = [
-        {id: 'real', wikiname: 'real', filename: './real.md', title: 'Real', fullpath: '', matchData: {} as {[collector: string]: string[]}},
-        {id: 'linker', wikiname: 'linker', filename: './linker.md', title: 'Linker', fullpath: '', matchData: {'Links': ['[real]', '[missing]', '[another-missing]']} as {[collector: string]: string[]}},
+        {id: 'real', wikiname: 'real', filename: './real.md', urifilename: 'real.md', title: 'Real', fullpath: '', uripath: 'real.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'linker', wikiname: 'linker', filename: './linker.md', urifilename: 'linker.md', title: 'Linker', fullpath: '', uripath: 'linker.md', matchData: {'Links': ['[real]', '[missing]', '[another-missing]']} as {[collector: string]: string[]}},
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}}: {{#value}}{{id}},{{/value}};{{/Orphans}}");
@@ -1187,8 +1197,8 @@ title: References
 
     test('should handle collector data extraction with duplicate entries', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {Tags: ['#duplicate', '#unique']}},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {Tags: ['#duplicate']}},
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {Tags: ['#duplicate', '#unique']}},
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {Tags: ['#duplicate']}},
       ];
       const collector = new TagCollector();
       const sut = new Templator(notes, [collector]);
@@ -1200,7 +1210,7 @@ title: References
 
     test('query_filter should handle malformed query pattern missing filter section', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1213,7 +1223,7 @@ title: References
 
     test('query_filter should handle sort and filter together with no matches', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['apple', 'banana', 'cherry']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['apple', 'banana', 'cherry']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1226,7 +1236,7 @@ title: References
 
     test('query_filter should handle multiple sort operations in single template', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {
           Tags: ['#zebra', '#apple', '#banana'],
           Contexts: ['@work', '@home', '@school']
         }}
@@ -1241,7 +1251,7 @@ title: References
 
     test('should handle viewProps being modified between renders', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {}}
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}}
       ];
       const sut = new Templator(notes);
       const created1 = new Date('2020-01-01');
@@ -1259,7 +1269,7 @@ title: References
 
     test('should handle orphans with fullpath undefined', () => {
       const notes = [
-        {id: 'source', wikiname: 'source', filename: './source.md', title: 'Source', fullpath: '', matchData: {'Links': ['[missing]']} as {[collector: string]: string[]}}
+        {id: 'source', wikiname: 'source', filename: './source.md', urifilename: 'source.md', title: 'Source', fullpath: '', uripath: 'source.md', matchData: {'Links': ['[missing]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{#value}}fullpath={{fullpath}};{{/value}}{{/Orphans}}");
@@ -1282,7 +1292,7 @@ title: References
       }
 
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {}}
       ];
       const collector = new EmptyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1295,7 +1305,7 @@ title: References
 
     test('should handle complex filter pattern with lookahead', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo123', 'bar123', 'baz']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo123', 'bar123', 'baz']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1309,7 +1319,7 @@ title: References
 
     test('should handle query_filter with whitespace in args', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {
           Tasks: ['Task key: value', 'Another key: other', 'No key']
         }}
       ];
@@ -1323,8 +1333,8 @@ title: References
 
     test('should handle references when note ids contain special characters', () => {
       const notes = [
-        {id: 'note-with-dashes', wikiname: 'note-with-dashes', filename: './note.md', title: 'Note', fullpath: '', matchData: {} as {[collector: string]: string[]}},
-        {id: 'linker', wikiname: 'linker', filename: './linker.md', title: 'Linker', fullpath: '', matchData: {'Links': ['note-with-dashes']} as {[collector: string]: string[]}}
+        {id: 'note-with-dashes', wikiname: 'note-with-dashes', filename: './note.md', urifilename: 'note.md', title: 'Note', fullpath: '', uripath: 'note.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'linker', wikiname: 'linker', filename: './linker.md', urifilename: 'linker.md', title: 'Linker', fullpath: '', uripath: 'linker.md', matchData: {'Links': ['note-with-dashes']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}[{{id}}]{{/references}}");
@@ -1333,7 +1343,7 @@ title: References
 
     test('should handle orphans when note id contains brackets', () => {
       const notes = [
-        {id: 'note[1]', wikiname: 'note1', filename: './note1.md', title: 'Note 1', fullpath: '', matchData: {'Links': ['[missing]']} as {[collector: string]: string[]}}
+        {id: 'note[1]', wikiname: 'note1', filename: './note1.md', urifilename: 'note1.md', title: 'Note 1', fullpath: '', uripath: 'note1.md', matchData: {'Links': ['[missing]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#Orphans}}{{key}};{{/Orphans}}");
@@ -1342,7 +1352,7 @@ title: References
 
     test('should handle multiple collectors storing data independently', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Tags: ['#foo'], Contexts: ['@bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Tags: ['#foo'], Contexts: ['@bar']}}
       ];
 
       const sut = new Templator(notes, [new TagCollector(), new ContextCollector()]);
@@ -1367,8 +1377,10 @@ title: References
         id: `note${i}`,
         wikiname: `note${i}`,
         filename: `./note${i}.md`,
+        urifilename: `note${i}.md`,
         title: `Note ${i}`,
         fullpath: '',
+        uripath: `note${i}.md`,
         matchData: {}
       }));
       const sut = new Templator(notes);
@@ -1382,7 +1394,7 @@ title: References
 
     test('should handle query_filter with case-sensitive regex', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['FOO', 'foo', 'Foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['FOO', 'foo', 'Foo']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1396,7 +1408,7 @@ title: References
 
     test('should handle orphans bag property contains full note object', () => {
       const notes = [
-        {id: 'source', wikiname: 'source', filename: './source.md', title: 'Source Note', fullpath: '/path', matchData: {'Links': ['[missing]']} as {[collector: string]: string[]}}
+        {id: 'source', wikiname: 'source', filename: './source.md', urifilename: 'source.md', title: 'Source Note', fullpath: '/path', uripath: 'source.md', matchData: {'Links': ['[missing]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       // The bag should contain references to the source notes
@@ -1406,7 +1418,7 @@ title: References
 
     test('should handle collector with null or undefined entries in matchData', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo', null as any, undefined as any, 'bar']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo', null as any, undefined as any, 'bar']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1416,14 +1428,14 @@ title: References
     });
 
     test('should handle markdown_escape with empty string', () => {
-      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', title: '', fullpath: '', matchData: {}}];
+      const notes = [{id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: '', fullpath: '', uripath: 'n1.md', matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("");
     });
 
     test('should handle query_filter regex with anchors', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['start_middle_end', 'start_only', 'end_only']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['start_middle_end', 'start_only', 'end_only']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1437,7 +1449,7 @@ title: References
 
     test('should handle sort with numeric-like keys', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['item:10', 'item:2', 'item:1', 'item:20']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['item:10', 'item:2', 'item:1', 'item:20']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1455,9 +1467,9 @@ title: References
 
     test('should handle references with brackets in different formats', () => {
       const notes = [
-        {id: 'target', wikiname: 'target', filename: './target.md', title: 'Target', fullpath: '', matchData: {} as {[collector: string]: string[]}},
-        {id: 'source1', wikiname: 'source1', filename: './source1.md', title: 'Source 1', fullpath: '', matchData: {'Links': ['target']} as {[collector: string]: string[]}},
-        {id: 'source2', wikiname: 'source2', filename: './source2.md', title: 'Source 2', fullpath: '', matchData: {'Links': ['[target]']} as {[collector: string]: string[]}}
+        {id: 'target', wikiname: 'target', filename: './target.md', urifilename: 'target.md', title: 'Target', fullpath: '', uripath: 'target.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'source1', wikiname: 'source1', filename: './source1.md', urifilename: 'source1.md', title: 'Source 1', fullpath: '', uripath: 'source1.md', matchData: {'Links': ['target']} as {[collector: string]: string[]}},
+        {id: 'source2', wikiname: 'source2', filename: './source2.md', urifilename: 'source2.md', title: 'Source 2', fullpath: '', uripath: 'source2.md', matchData: {'Links': ['[target]']} as {[collector: string]: string[]}}
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
@@ -1467,7 +1479,7 @@ title: References
 
     test('should handle queryCount across multiple renders', () => {
       const notes = [
-        {id: 'x', wikiname: 'x', filename: './x.md', title: 'X', fullpath: '', matchData: {Dummy: ['foo']}}
+        {id: 'x', wikiname: 'x', filename: './x.md', urifilename: 'x.md', title: 'X', fullpath: '', uripath: 'x.md', matchData: {Dummy: ['foo']}}
       ];
       const collector = new DummyCollector();
       const sut = new Templator(notes, [collector]);
@@ -1495,11 +1507,11 @@ title: References
 
     test('should handle deeply nested data structure in collectors', () => {
       const notes = [
-        {id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: {
+        {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {
           Tags: ['#level1'],
           Contexts: ['@context1']
         }},
-        {id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: {
+        {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {
           Tags: ['#level1', '#level2'],
           Contexts: ['@context1', '@context2']
         }}
@@ -1513,7 +1525,7 @@ title: References
 
     test('should handle integration scenario with all collectors and filters', () => {
       const notes = [
-        {id: 'project', wikiname: 'project', filename: './project.md', title: 'Project', fullpath: '',
+        {id: 'project', wikiname: 'project', filename: './project.md', urifilename: 'project.md', title: 'Project', fullpath: '', uripath: 'project.md',
           matchData: {
             'Tags': ['#important', '#work'],
             'Contexts': ['@office'],
@@ -1521,7 +1533,7 @@ title: References
             'Links': ['[reference]']
           } as {[collector: string]: string[]}
         },
-        {id: 'notes', wikiname: 'notes', filename: './notes.md', title: 'Notes', fullpath: '',
+        {id: 'notes', wikiname: 'notes', filename: './notes.md', urifilename: 'notes.md', title: 'Notes', fullpath: '', uripath: 'notes.md',
           matchData: {
             'Tags': ['#important'],
             'Links': ['[project]']
@@ -1551,8 +1563,8 @@ title: References
   describe('Templator set operator and deduplication query functions', () => {
     test('should support % set operator syntax on collector lists', () => {
       const notes = [
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: { Tags: ['#work', '#urgent'] } },
-        { id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: { Tags: ['#work'] } },
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: { Tags: ['#work', '#urgent'] } },
+        { id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: { Tags: ['#work'] } },
       ];
       const sut = new Templator(notes, [new TagCollector()]);
       const result = sut.render("{{%Tags}}* {{key}}\n{{/%Tags}}");
@@ -1564,8 +1576,8 @@ title: References
 
     test('should support % set operator syntax with regex filter', () => {
       const notes = [
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: { Tags: ['#work', '#personal'] } },
-        { id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: { Tags: ['#work'] } },
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: { Tags: ['#work', '#personal'] } },
+        { id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: { Tags: ['#work'] } },
       ];
       const sut = new Templator(notes, [new TagCollector()]);
       const result = sut.render("{{%Tags/work/}}* {{key}}\n{{/%Tags}}");
@@ -1575,8 +1587,8 @@ title: References
 
     test('should support ?set() query function', () => {
       const notes = [
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: { Tags: ['#tag1', '#tag1'] } },
-        { id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: { Tags: ['#tag1', '#tag2'] } }
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: { Tags: ['#tag1', '#tag1'] } },
+        { id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: { Tags: ['#tag1', '#tag2'] } }
       ];
       const sut = new Templator(notes, [new TagCollector()]);
       const result = sut.render("{{?Tags?set()//}}* {{key}}\n{{/?Tags}}");
@@ -1588,8 +1600,8 @@ title: References
 
     test('should support ?distinct() as a set alias', () => {
       const notes = [
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: { Tags: ['#work', '#work', '#urgent'] } },
-        { id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: { Tags: ['#work'] } },
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: { Tags: ['#work', '#work', '#urgent'] } },
+        { id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: { Tags: ['#work'] } },
       ];
       const sut = new Templator(notes, [new TagCollector()]);
       const result = sut.render("{{?Tags?distinct()//}}{{key}}:{{#value}}{{id}},{{/value}};{{/?Tags}}");
@@ -1599,8 +1611,8 @@ title: References
 
     test('should deduplicate nested value arrays inside collector objects', () => {
       const notes = [
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'Note A', fullpath: '', matchData: { Links: ['[target]'] } },
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'Note A', fullpath: '', matchData: { Links: ['[target]'] } }
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'Note A', fullpath: '', uripath: 'a.md', matchData: { Links: ['[target]'] } },
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'Note A', fullpath: '', uripath: 'a.md', matchData: { Links: ['[target]'] } }
       ];
       const sut = new Templator(notes, [new WikiCollector()]);
       const result = sut.render("{{?Links?set()//}}{{#value}}{{id}},{{/value}}{{/?Links}}");
@@ -1609,9 +1621,9 @@ title: References
 
     test('should support chaining ?sort() and ?set()', () => {
       const notes = [
-        { id: 'z', wikiname: 'z', filename: './z.md', title: 'Z', fullpath: '', matchData: { Tags: ['#zebra'] } },
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: { Tags: ['#apple'] } },
-        { id: 'a2', wikiname: 'a2', filename: './a2.md', title: 'A2', fullpath: '', matchData: { Tags: ['#apple'] } },
+        { id: 'z', wikiname: 'z', filename: './z.md', urifilename: 'z.md', title: 'Z', fullpath: '', uripath: 'z.md', matchData: { Tags: ['#zebra'] } },
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: { Tags: ['#apple'] } },
+        { id: 'a2', wikiname: 'a2', filename: './a2.md', urifilename: 'a2.md', title: 'A2', fullpath: '', uripath: 'a2.md', matchData: { Tags: ['#apple'] } },
       ];
       const sut = new Templator(notes, [new TagCollector()]);
       const result = sut.render("{{?Tags?sort()?set()//}}{{key}},{{/?Tags}}");
@@ -1620,9 +1632,9 @@ title: References
 
     test('should support deduplication on objects with id/filename (notes list)', () => {
       const notes = [
-        { id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Note 1', fullpath: '', matchData: {} },
-        { id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Note 1 Duplicate', fullpath: '', matchData: {} },
-        { id: 'n2', wikiname: 'n2', filename: './n2.md', title: 'Note 2', fullpath: '', matchData: {} },
+        { id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Note 1', fullpath: '', uripath: 'n1.md', matchData: {} },
+        { id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Note 1 Duplicate', fullpath: '', uripath: 'n1.md', matchData: {} },
+        { id: 'n2', wikiname: 'n2', filename: './n2.md', urifilename: 'n2.md', title: 'Note 2', fullpath: '', uripath: 'n2.md', matchData: {} },
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{?notes?set()//}}[{{id}}]{{/?notes}}");
@@ -1631,9 +1643,9 @@ title: References
 
     test('should support argument-based deduplication with ?set(args)', () => {
       const notes = [
-        { id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'SameTitle', fullpath: '', matchData: {} },
-        { id: 'n2', wikiname: 'n2', filename: './n2.md', title: 'SameTitle', fullpath: '', matchData: {} },
-        { id: 'n3', wikiname: 'n3', filename: './n3.md', title: 'OtherTitle', fullpath: '', matchData: {} },
+        { id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'SameTitle', fullpath: '', uripath: 'n1.md', matchData: {} },
+        { id: 'n2', wikiname: 'n2', filename: './n2.md', urifilename: 'n2.md', title: 'SameTitle', fullpath: '', uripath: 'n2.md', matchData: {} },
+        { id: 'n3', wikiname: 'n3', filename: './n3.md', urifilename: 'n3.md', title: 'OtherTitle', fullpath: '', uripath: 'n3.md', matchData: {} },
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{?notes?set(title)//}}[{{title}}]{{/?notes}}");
@@ -1677,8 +1689,8 @@ title: References
 
     test('should ignore sensitive prototype keys in sort args', () => {
       const notes = [
-        { id: 'b', wikiname: 'b', filename: './b.md', title: 'B', fullpath: '', matchData: { Tags: ['#b'] } },
-        { id: 'a', wikiname: 'a', filename: './a.md', title: 'A', fullpath: '', matchData: { Tags: ['#a'] } }
+        { id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: { Tags: ['#b'] } },
+        { id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: { Tags: ['#a'] } }
       ];
       const sut = new Templator(notes, [new TagCollector()]);
       // Sorting by __proto__ should be safely ignored and default comparison applied
@@ -1690,8 +1702,8 @@ title: References
 
     test('should ignore sensitive prototype keys in set args', () => {
       const notes = [
-        { id: 'n1', wikiname: 'n1', filename: './n1.md', title: 'Title1', fullpath: '', matchData: {} },
-        { id: 'n2', wikiname: 'n2', filename: './n2.md', title: 'Title2', fullpath: '', matchData: {} }
+        { id: 'n1', wikiname: 'n1', filename: './n1.md', urifilename: 'n1.md', title: 'Title1', fullpath: '', uripath: 'n1.md', matchData: {} },
+        { id: 'n2', wikiname: 'n2', filename: './n2.md', urifilename: 'n2.md', title: 'Title2', fullpath: '', uripath: 'n2.md', matchData: {} }
       ];
       const sut = new Templator(notes);
       // set(__proto__) should safely fall back to default item key without throwing or prototype pollution
