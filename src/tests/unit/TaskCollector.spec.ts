@@ -77,9 +77,9 @@ test('empty file has no tasks', () => {
     const sut = new TaskCollector();
     sut.collector('', '', { taskDisplay: 'by-priority' });
     const output = sut.formatter([
-      { id: 'due:2018-01-01', filename: 'due:2020-01-01.md', title: 'due:2019-01-01',
-        fullpath: '', wikiname: '', matchData: { Tasks: ['(A) Alpha undated'] } },
-      { id: 'dated', filename: 'dated.md', title: 'Dated', fullpath: '', wikiname: '',
+      { id: 'due:2018-01-01', filename: 'due:2020-01-01.md', urifilename: 'due%3A2020-01-01.md', title: 'due:2019-01-01',
+        fullpath: '', uripath: '', wikiname: '', matchData: { Tasks: ['(A) Alpha undated'] } },
+      { id: 'dated', filename: 'dated.md', urifilename: 'dated.md', title: 'Dated', fullpath: '', uripath: '', wikiname: '',
         matchData: { Tasks: ['(A) Zulu due:2026-02-01'] } },
     ]);
     expect(output.indexOf('* (A) Zulu')).toBeLessThan(output.indexOf('* (A) Alpha'));
