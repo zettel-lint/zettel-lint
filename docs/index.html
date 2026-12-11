@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="zettel-lint is a command-line toolkit for indexing, importing, and maintaining Markdown Zettelkasten notes.">
+    <title>zettel-lint — keep your notes connected</title>
+    <link rel="stylesheet" href="assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="examples.html">Examples</a>
+        <a href="commands/index.html">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">A small toolkit for Markdown-based Zettelkasten</p>
+        <h1 id="hero-title">Make your notes work together.</h1>
+        <p class="hero-copy">zettel-lint indexes links, tags, tasks, and contexts; imports notes from Trello; and applies focused fixes to Markdown files. Run it where your notes live, keep your files, and make the output your own with Mustache templates.</p>
+        <div class="actions">
+          <a class="button" href="https://www.npmjs.com/package/zettel-lint">Get zettel-lint on npm</a>
+          <a class="button button-secondary" href="https://github.com/zettel-lint/zettel-lint/blob/main/CONTRIBUTING.md">Contribute</a>
+        </div>
+        <div class="terminal" aria-label="Example zettel-lint terminal command">
+          <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">~/my-notes</span></div>
+          <pre><code><span class="prompt">$</span> npm install --global zettel-lint
+<span class="prompt">$</span> zettel-lint index --path ./notes --reference-file ./references.md
+<span class="prompt">$</span> zettel-lint fix --path ./notes --rules trailing-newline</code></pre>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="features-title">
+        <div class="section-heading">
+          <p class="eyebrow">What it does</p>
+          <h2 id="features-title">A practical toolbox, not a new place for your notes</h2>
+          <p>Work directly with ordinary Markdown files and choose the commands that fit your workflow.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Index connected notes</h3>
+            <p>Generate reference files from wiki links, tags, tasks, contexts, and orphaned links. Adapt the output with a Mustache template.</p>
+            <p><a href="commands/index.html">Explore <code>index</code> →</a></p>
+          </article>
+          <article class="card">
+            <h3>Bring notes in</h3>
+            <p>Import Trello board exports into Markdown notes, with cards grouped by their board lists.</p>
+            <p><a href="commands/import.html">Explore <code>import</code> →</a></p>
+          </article>
+          <article class="card">
+            <h3>Keep files consistent</h3>
+            <p>Apply focused rules for formatting, frontmatter, and converting resolvable numeric links to wiki links.</p>
+            <p><a href="commands/fix.html">Explore <code>fix</code> →</a></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="start-title">
+        <div class="section-heading">
+          <p class="eyebrow">Start here</p>
+          <h2 id="start-title">Install it, then choose a command</h2>
+          <p>Requires Node.js 22.12.0 or newer. The CLI has separate pages for its commands and practical examples for template output.</p>
+        </div>
+        <pre><code>npm install --global zettel-lint
+zettel-lint --help</code></pre>
+        <p><a href="examples.html">See template examples</a> · <a href="commands/index.html">Browse all command guides</a></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Open source · <a href="https://github.com/zettel-lint/zettel-lint/blob/main/LICENSE">ISC license</a></p>
+      <p><a href="file-adapter.md">Programmatic API guide</a> · <a href="https://github.com/zettel-lint/zettel-lint">Repository</a></p>
+    </footer>
+  </body>
+</html>
