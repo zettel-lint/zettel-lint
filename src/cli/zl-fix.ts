@@ -1,11 +1,11 @@
 import path from "node:path";
+import type { RuleExecutionConfig, ZlFixOptions } from "../core-options.js";
 import { Command } from "@commander-js/extra-typings";
 import { clear } from "node:console";
 import chalk from "chalk";
 import figlet from "figlet";
 import { NodeFileAdapter } from "../file-adapter.js";
 import { FixConfigurationError, fixNotes } from "../zl-fix-core.js";
-import { RuleExecutionConfig, ZlFixOptions } from "../core-options.js";
 import { InlinePropertiesToFrontmatter } from "../rules/InlinePropertiesToFrontmatterRule.js";
 import { FrontmatterTemplateRule } from "../rules/FrontmatterTemplateRule.js";
 import { TrailingNewlineRule } from "../rules/BaseRule.js";
@@ -66,7 +66,7 @@ async function runFixer(program: ZlFixCommandOptions): Promise<void> {
             name: r.name,
             include: r.include,
             exclude: r.exclude,
-            propertyFilter: r.propertyFilter,
+            propertyFilter: program.propertyFilter?.length ? effectivePropertyFilter : r.propertyFilter,
             move: program.move ? true : r.move,
           };
         });

@@ -1,4 +1,4 @@
-import { FilePath, SearchPattern } from "./file-system.js";
+import type { FilePath, SearchPattern } from "./file-system.js";
 
 export interface ZlIndexOptions {
   path: FilePath;

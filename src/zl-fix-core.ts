@@ -3,7 +3,7 @@ import { InlinePropertiesToFrontmatter } from "./rules/InlinePropertiesToFrontma
 import { FrontmatterTemplateRule } from "./rules/FrontmatterTemplateRule.js";
 import { IdToWikiLinksRule } from "./rules/IdToWikiLinksRule.js";
 import { escapeGlobPath, FileAdapter, FilePath, joinFilePath, joinSearchPattern, parentFilePath } from "./file-system.js";
-import { ZlFixOptions } from "./core-options.js";
+import type { ZlFixOptions } from "./core-options.js";
 
 export type FileErrorHandler = (filepath: FilePath, error: unknown) => boolean;
 
@@ -72,7 +72,31 @@ export async function fixNotes(
   ];
   // Keep the rule order deterministic regardless of the order provided on the command line.
   const activeRules = importedRules.filter((rule) => ruleNames.has(rule.name));
-  const prefix = program.path ? `${program.path}/` : "";
+
+  function normalizeRelativePath(value: string): string {
+    let normalized = value.replace(/\\/g, "/");
+    if (normalized.startsWith("./")) {
+      normalized = normalized.slice(2);
+    }
+    return normalized.replace(/\/$/, "");
+  }
+
+  function inputRelativePath(filename: FilePath): string {
+    const normalizedFilename = normalizeRelativePath(filename);
+    const normalizedPath = normalizeRelativePath(program.path);
+    if (!normalizedPath) return normalizedFilename;
+    if (normalizedFilename === normalizedPath) return "";
+    if (normalizedFilename.startsWith(`${normalizedPath}/`)) {
+      return normalizedFilename.slice(normalizedPath.length + 1);
+    }
+    return normalizedFilename;
+  }
+
+  function ruleGlobPath(filename: FilePath): string {
+    const base = normalizeRelativePath(program.ruleGlobPath ?? program.path);
+    const relativePath = inputRelativePath(filename);
+    return [base, relativePath].filter(Boolean).join("/");
+  }
 
   function matchesGlob(filepath: string, pattern: string): boolean {
     const normalized = filepath.replace(/\\/g, "/");
@@ -116,15 +140,14 @@ export async function fixNotes(
     try {
       let newContents = await adapter.readFile(filename);
       const originalContents = newContents;
-      const rulePath = [program.ruleGlobPath ?? program.path, filename.slice(prefix.length)]
-        .filter(Boolean).join("/");
+      const matchedPath = ruleGlobPath(filename);
       activeRules.forEach((rule) => {
-        if (shouldRunRule(rule.name, rulePath)) {
+        if (shouldRunRule(rule.name, matchedPath)) {
           newContents = rule.fix(newContents, filename);
         }
       });
       if (newContents !== originalContents) {
-        const relativePath = filename.slice(prefix.length);
+        const relativePath = inputRelativePath(filename);
         const outputPath = joinFilePath(program.outputDir, relativePath);
         const outputDirectory = parentFilePath(outputPath);
         if (outputDirectory && adapter.mkdir) {

@@ -6,7 +6,8 @@ import os from "node:os";
 import fixerCommand from "../../cli/zl-fix.js";
 import { loadFixConfig } from "../../fix-config.js";
 import { fixNotes } from "../../zl-fix-core.js";
-import { FileAdapter, toFilePath } from "../../file-system.js";
+import type { FileAdapter } from "../../file-system.js";
+import { toFilePath } from "../../file-system.js";
 
 describe("fix configuration files (issue #998)", () => {
   test("loadFixConfig parses valid JSON config", async () => {
