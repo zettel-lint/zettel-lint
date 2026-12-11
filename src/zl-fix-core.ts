@@ -100,23 +100,42 @@ export async function fixNotes(
 
   function matchesGlob(filepath: string, pattern: string): boolean {
     const normalized = filepath.replace(/\\/g, "/");
-    let escaped = "";
+    // Track reachable offsets after each token, starting at every path segment.
+    // Each token takes one pass over the candidate: O(pattern × path) time, O(path) space.
+    let reachable = new Uint8Array(normalized.length + 1);
+    let next = new Uint8Array(reachable.length);
+    reachable[0] = 1;
+    for (let j = 0; j < normalized.length; j++) {
+      if (normalized[j] === "/") reachable[j + 1] = 1;
+    }
+
     for (let i = 0; i < pattern.length; i++) {
       const token = pattern[i];
+      const recursive = token === "*" && pattern[i + 1] === "*";
+      const directories = recursive && pattern[i + 2] === "/";
+      if (recursive) i += directories ? 2 : 1;
+
       if (token === "*") {
-        if (pattern[i + 1] === "*") {
-          escaped += ".*";
-          i++;
-        } else {
-          escaped += "[^/]*";
+        let consuming = 0;
+        next[0] = reachable[0];
+        for (let j = 1; j <= normalized.length; j++) {
+          const char = normalized[j - 1];
+          // Preserve the characters accepted by the original wildcard expressions.
+          const canConsume = recursive ? !/[\n\r\u2028\u2029]/.test(char) : char !== "/";
+          consuming = canConsume ? consuming | reachable[j - 1] : 0;
+          // **/ can stay put or finish just after a slash.
+          next[j] = reachable[j] | ((!directories || char === "/") ? consuming : 0);
         }
-      } else if (token === "?") {
-        escaped += "[^/]";
       } else {
-        escaped += token.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+        next[0] = 0;
+        for (let j = 1; j <= normalized.length; j++) {
+          const char = normalized[j - 1];
+          next[j] = (token === "?" ? char !== "/" : token === char) ? reachable[j - 1] : 0;
+        }
       }
+      [reachable, next] = [next, reachable];
     }
-    return new RegExp(`(^|/)${escaped}$`).test(normalized) || new RegExp(`^${escaped}$`).test(normalized);
+    return reachable[normalized.length] === 1;
   }
 
   function shouldRunRule(ruleName: string, filepath: string): boolean {

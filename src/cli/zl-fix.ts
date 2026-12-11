@@ -114,6 +114,7 @@ async function runFixer(program: ZlFixCommandOptions): Promise<void> {
       verbose: program.verbose,
       outputDir: cliPath(outputDir, root),
       move: effectiveMove,
+      frontmatterTemplate: program.frontmatterTemplate,
     };
     await fixNotes(options, adapter, (filepath, error) => {
       console.error(`Error processing file ${filepath}:`, error);

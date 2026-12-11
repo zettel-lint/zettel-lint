@@ -175,7 +175,12 @@ move: false
     ["file.*", "file.md/nested.md", false],
     ["notes/*.md", "notes/sub/file.md", false],
     ["notes/**.md", "notes/sub/file.md", true],
+    ["notes/**/*.md", "notes/file.md", true],
+    ["notes/**/*.md", "vault/notes/sub/deep/file.md", true],
+    ["notes/**/*.md", "mynotes/file.md", false],
+    ["notes/**/file.md", "notes/subfile.md", false],
     ["notes/?.md", "notes/a.md", true],
+    ["notes/?.md", "notes/ab.md", false],
     ["notes/file[1].md", "notes/file[1].md", true],
   ])("rule glob %s matches %s: %s", async (pattern: string, filename: string, matches: boolean) => {
     let written = false;
@@ -190,11 +195,13 @@ move: false
   test("fixNotes respects per-rule include and exclude globs (criterion 4)", async () => {
     const store = new Map<string, string>([
       ["notes/included.md", "Content without newline"],
+      ["notes/sub/included.md", "Content without newline"],
       ["notes/drafts/excluded.md", "Content without newline"],
+      ["notes/drafts/sub/excluded.md", "Content without newline"],
     ]);
 
     const adapter: FileAdapter = {
-      listFiles: async () => [toFilePath("notes/included.md"), toFilePath("notes/drafts/excluded.md")],
+      listFiles: async () => [...store.keys()].map(toFilePath),
       readFile: async (p) => store.get(p) ?? "",
       writeFile: async (p, content) => {
         store.set(p, content);
@@ -209,8 +216,8 @@ move: false
         ruleConfigs: [
           {
             name: "trailing-newline",
-            include: ["notes/*.md"],
-            exclude: ["notes/drafts/*.md"],
+            include: ["notes/**/*.md"],
+            exclude: ["notes/drafts/**/*.md"],
           },
         ],
         verbose: false,
@@ -220,6 +227,8 @@ move: false
     );
 
     expect(store.get("notes/included.md")).toBe("Content without newline\n");
+    expect(store.get("notes/sub/included.md")).toBe("Content without newline\n");
+    expect(store.get("notes/drafts/sub/excluded.md")).toBe("Content without newline");
     expect(store.get("notes/drafts/excluded.md")).toBe("Content without newline");
   });
 });

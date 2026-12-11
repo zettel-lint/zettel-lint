@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import fixerCommand, { fixNotes } from "../../cli/zl-fix";
 import { NodeFileAdapter, toFilePath } from "../../file-adapter";
@@ -341,17 +344,19 @@ describe("fixerCommand (extended)", () => {
 		).rejects.toThrow(FixConfigurationError);
 	});
 
-	test("applies frontmatter-template rule and parses -t option in CLI", () => {
-		const parsed = fixerCommand().parse([
-			"node",
-			"zl",
-			"--rules",
-			"frontmatter-template",
-			"-t",
-			"title: '{{title}}'",
-		]);
-		expect(parsed.opts().frontmatterTemplate).toBe("title: '{{title}}'");
-		expect(parsed.opts().rules).toEqual(["frontmatter-template"]);
+	test.each([false, true])("applies the CLI template with explicit rule selection: %s", async (explicitRule: boolean) => {
+		const dir = await mkdtemp(join(tmpdir(), "zl-template-"));
+		try {
+			const note = join(dir, "note.md");
+			await writeFile(note, "# Hello Note\nBody content");
+			await fixerCommand().parseAsync([
+				"node", "zl", "--path", dir, "-t", "custom: '{{title}}'",
+				...(explicitRule ? ["--rules", "frontmatter-template"] : []),
+			]);
+			expect(await readFile(note, "utf8")).toBe("---\ncustom: Hello Note\n---\n# Hello Note\nBody content");
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
 	});
 
 	test("reports malformed template YAML before writing any content", async () => {
