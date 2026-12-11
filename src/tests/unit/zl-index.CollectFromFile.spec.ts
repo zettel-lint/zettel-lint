@@ -45,3 +45,14 @@ test("can parse wikilinks in file", async () => {
   expect(await (await collectFromFile(toFilePath("yaml-wikilink.md"), options, adapter)).title)
       .toBe("YAML title");
 });
+
+test("encodes Markdown link targets without encoding directory separators or @", async () => {
+  const filename = toFilePath("Project @ work/Notes #1?/Progress 50% @ work.md");
+  const file = await collectFromFile(filename, options, {
+    listFiles: async () => [filename],
+    readFile: async () => "# Progress",
+    writeFile: async () => {},
+  });
+
+  expect(file.uripath).toBe("Project%20@%20work/Notes%20%231%3F/Progress%2050%25%20@%20work.md");
+});

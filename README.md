@@ -172,8 +172,11 @@ Each collector looks for specific features:
 Each note has the following properties:
 
 * `id` - the unique internal id (usually the timestamp from the filename)
-* `filename`
+* `filename` - the file name without directory path
+* `urifilename` - URL-encoded `filename` (`encodeURIComponent`), safe for links when filenames contain spaces or special characters (such as `@`)
 * `wikiname` - filename without the last 3 characters, which turns a `.md` file into its wiki reference.
+* `fullpath` - path to the file relative to the indexed root
+* `uripath` - `fullpath` URL-encoded one segment at a time, preserving `/` and `@`, for Markdown reference link targets
 * `title` - taken from YAML top matter, the first `# H1 header` or the filename, in that order
 * `data` - the collection of matches by this collector in this file
 

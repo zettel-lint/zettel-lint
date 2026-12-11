@@ -40,7 +40,9 @@ export async function collectFromFile(filename: FilePath, program: ZlIndexOption
   return {
     id: idFromFilename(filename),
     filename: name,
+    urifilename: encodeURIComponent(name),
     fullpath: filename,
+    uripath: filename.split("/").map(segment => encodeURIComponent(segment).replace(/%40/g, "@")).join("/"),
     wikiname: name ? name.slice(0, -3) : name,
     title: capturedTitle && capturedTitle.length > 0 ? capturedTitle : fallbackTitle,
     matchData,
@@ -106,3 +108,4 @@ export async function indexer(
   await adapter.writeFile(program.referenceFile, formatted);
   return references;
 }
+
