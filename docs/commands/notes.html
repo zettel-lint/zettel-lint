@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Legacy zettel-lint notes command reference and migration guidance.">
+    <title>notes command (deprecated) — zettel-lint</title>
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="../index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../examples.html">Examples</a>
+        <a href="index.html" aria-current="page">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <header class="page-heading">
+        <p class="eyebrow">Legacy command guide</p>
+        <h1><code>zettel-lint notes</code> <span class="deprecated-label">Deprecated</span></h1>
+        <p>This command remains available for compatibility, but is deprecated. Use <a href="fix.html"><code>zettel-lint fix</code></a> for current note maintenance.</p>
+        <nav class="command-nav" aria-label="Subcommand pages">
+          <a href="index.html">index</a>
+          <a href="import.html">import</a>
+          <a href="fix.html">fix</a>
+          <a href="notes.html" aria-current="page">notes (deprecated)</a>
+        </nav>
+      </header>
+
+      <div class="content-grid">
+        <article>
+          <div class="callout warning" id="migration">
+            <p><strong>Prefer <code>fix</code>.</strong> To convert resolvable numeric links to wiki links, run:</p>
+            <pre><code>zettel-lint fix --path ./notes --rules id-to-wiki-links</code></pre>
+          </div>
+
+          <h2 id="legacy-usage">Legacy usage</h2>
+          <p>The command can convert numeric ID links such as <code>[202309011234]</code> to matching wiki links when the target note is present.</p>
+          <pre><code>zettel-lint notes --path ./notes --wiki-links-from-id</code></pre>
+
+          <h2 id="options">Options</h2>
+          <table class="option-table">
+            <thead><tr><th>Option</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>-p, --path &lt;path&gt;</code></td><td>Root directory to search. Default: <code>.</code>.</td></tr>
+              <tr><td><code>-i, --ignore-dirs &lt;path...&gt;</code></td><td>Paths or patterns to exclude from the search.</td></tr>
+              <tr><td><code>-w, --wiki-links-from-id</code></td><td>Convert resolvable numeric ID links into wiki links.</td></tr>
+              <tr><td><code>-o, --show-orphans</code></td><td>Show orphan links.</td></tr>
+              <tr><td><code>--json-debug-output</code></td><td>Print intermediate JSON representations.</td></tr>
+              <tr><td><code>--no-wiki</code></td><td>Disable wiki-style links.</td></tr>
+              <tr><td><code>-v, --verbose</code></td><td>Print additional progress output.</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="alias">Alias</h2>
+          <p><code>update</code> is an alias for this deprecated command.</p>
+        </article>
+        <aside class="side-panel">
+          <h2>In this guide</h2>
+          <ul>
+            <li><a href="#migration">Migration guidance</a></li>
+            <li><a href="#legacy-usage">Legacy usage</a></li>
+            <li><a href="#options">Options</a></li>
+            <li><a href="#alias">Alias</a></li>
+          </ul>
+          <p>Source: <a href="https://github.com/zettel-lint/zettel-lint/blob/main/src/cli/zl-notes.ts">CLI options</a> · <a href="https://github.com/zettel-lint/zettel-lint/blob/main/README.md#notes-alias-update">Deprecation notice</a></p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">zettel-lint home</a></p>
+      <p><a href="fix.html">← Use the fix command instead</a></p>
+    </footer>
+  </body>
+</html>

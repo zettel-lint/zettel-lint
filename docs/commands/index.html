@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Generate Markdown reference files with zettel-lint index.">
+    <title>index command — zettel-lint</title>
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="../index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../examples.html">Examples</a>
+        <a href="index.html" aria-current="page">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <header class="page-heading">
+        <p class="eyebrow">Command guide</p>
+        <h1><code>zettel-lint index</code></h1>
+        <p>Scan Markdown notes and generate a reference file from discovered links, tags, tasks, contexts, and orphans.</p>
+        <nav class="command-nav" aria-label="Subcommand pages">
+          <a href="index.html" aria-current="page">index</a>
+          <a href="import.html">import</a>
+          <a href="fix.html">fix</a>
+          <a href="notes.html">notes (deprecated)</a>
+        </nav>
+      </header>
+
+      <div class="content-grid">
+        <article>
+          <h2 id="quick-start">Quick start</h2>
+          <pre><code>zettel-lint index --path ./notes --reference-file ./notes/references.md</code></pre>
+          <div class="callout warning"><p><strong>Output is overwritten.</strong> The command generates its output file, so choose the destination carefully and keep any existing content you need.</p></div>
+
+          <h2 id="options">Options</h2>
+          <table class="option-table">
+            <thead><tr><th>Option</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>-p, --path &lt;path&gt;</code></td><td>Root directory to search. Default: <code>.</code>.</td></tr>
+              <tr><td><code>-i, --ignore-dirs &lt;path...&gt;</code></td><td>Paths or patterns to exclude from the search.</td></tr>
+              <tr><td><code>-r, --reference-file &lt;path&gt;</code></td><td>Path for the generated references. Default: <code>references.md</code>.</td></tr>
+              <tr><td><code>-c, --create-file &lt;path&gt;</code></td><td>Output file path. Default: <code>references.md</code>.</td></tr>
+              <tr><td><code>-m, --template-file &lt;path&gt;</code></td><td>Mustache template to render. Defaults to the included references template.</td></tr>
+              <tr><td><code>-o, --show-orphans</code></td><td>Print orphaned links to the console.</td></tr>
+              <tr><td><code>-t, --task-display &lt;format&gt;</code></td><td>Task output format: <code>none</code>, <code>by-file</code>, or <code>by-priority</code>. Default: <code>by-file</code>.</td></tr>
+              <tr><td><code>--json-debug-output</code></td><td>Print intermediate JSON representations.</td></tr>
+              <tr><td><code>--ignore-numeric-tags</code></td><td>Ignore tags that start with a number or are numeric.</td></tr>
+              <tr><td><code>--no-ignore-quoted</code></td><td>Include tasks, links, and tags inside code blocks, quotes, and blockquotes.</td></tr>
+              <tr><td><code>--no-wiki</code></td><td>Disable wiki-style links.</td></tr>
+              <tr><td><code>-v, --verbose</code></td><td>Print additional progress output.</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="aliases">Aliases</h2>
+          <p><code>create</code> is an alias for <code>index</code>.</p>
+
+          <h2>More examples</h2>
+          <p>Choose your own output template to customize the generated reference:</p>
+          <pre><code>zettel-lint index \
+  --path ./notes \
+  --template-file ./my-references.mustache \
+  --reference-file ./references.md</code></pre>
+          <p><a href="../examples.html">See built-in and custom template examples →</a></p>
+        </article>
+        <aside class="side-panel">
+          <h2>In this guide</h2>
+          <ul>
+            <li><a href="#quick-start">Quick start</a></li>
+            <li><a href="#options">Options</a></li>
+            <li><a href="#aliases">Aliases</a></li>
+            <li><a href="../examples.html">Template examples</a></li>
+          </ul>
+          <p>Source: <a href="https://github.com/zettel-lint/zettel-lint/blob/main/src/cli/zl-index.ts">CLI options</a> · <a href="https://github.com/zettel-lint/zettel-lint#templating-for-the-index-and-import-options">Templating docs</a></p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">zettel-lint home</a></p>
+      <p><a href="import.html">Next: import →</a></p>
+    </footer>
+  </body>
+</html>

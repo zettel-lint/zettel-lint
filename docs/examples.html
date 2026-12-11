@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Examples of zettel-lint's built-in and custom Mustache templates.">
+    <title>Examples — zettel-lint</title>
+    <link rel="stylesheet" href="assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="examples.html" aria-current="page">Examples</a>
+        <a href="commands/index.html">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <header class="page-heading">
+        <p class="eyebrow">See it in action</p>
+        <h1>Examples</h1>
+        <p>The <code>index</code> command can render a reference file from collected note data. Start with the included Mustache template, then use a custom template when you want a different view.</p>
+      </header>
+
+      <section class="section" aria-labelledby="built-in-title">
+        <div class="section-heading">
+          <h2 id="built-in-title">Built-in reference template</h2>
+          <p>The default template groups links, orphans, contexts, tags, and tasks, then appends a reference list for notes.</p>
+        </div>
+        <pre><code>zettel-lint index --path ./notes --reference-file ./references.md</code></pre>
+        <p class="sample-label">Template excerpt · <code>src/references.md.mustache</code></p>
+        <pre><code>## Tags
+
+{{#Tags}}
+* {{{key}}} =&gt; {{#value}}[{{{title}}}][{{id}}]{{^last}}, {{/last}}{{/value}}
+{{/Tags}}
+
+## References
+
+{{#notes}}
+[{{id}}]: {{uripath}} ({{`title}})
+{{/notes}}</code></pre>
+        <p class="sample-label">Illustrative rendered excerpt</p>
+        <div class="sample-output">## Tags
+
+* #research =&gt; [Reading notes][20261211120000], [Research plan][20261211121000]
+
+## References
+
+[20261211120000]: reading-notes.md (Reading notes)
+[20261211121000]: research-plan.md (Research plan)</div>
+        <p class="muted">The rendered values depend on the notes in your vault. See the <a href="commands/index.html">index command guide</a> for available options.</p>
+      </section>
+
+      <section class="section" aria-labelledby="custom-title">
+        <div class="section-heading">
+          <h2 id="custom-title">A compact custom template</h2>
+          <p>Make a shorter list by iterating over <code>notes</code> and selecting fields such as <code>id</code>, <code>title</code>, and <code>uripath</code>.</p>
+        </div>
+        <p class="sample-label">custom-list.mustache</p>
+        <pre><code># My note index
+
+{{#notes}}
+- [{{title}}]({{uripath}}) — `{{id}}`
+{{/notes}}</code></pre>
+        <p>Save the template, then pass its path to <code>--template-file</code>:</p>
+        <pre><code>zettel-lint index \
+  --path ./notes \
+  --template-file ./custom-list.mustache \
+  --reference-file ./notes-index.md</code></pre>
+        <p class="sample-label">Illustrative rendered excerpt</p>
+        <div class="sample-output"># My note index
+
+- [Reading notes](reading-notes.md) — `20261211120000`
+- [Research plan](research-plan.md) — `20261211121000`</div>
+      </section>
+
+      <section class="section callout" aria-labelledby="template-data-title">
+        <h2 id="template-data-title">Want to go further?</h2>
+        <p>Templates can use the collections and note properties produced by the indexer, plus zettel-lint’s filtering, sorting, distinct, and Markdown escaping extensions. Read the full <a href="https://github.com/zettel-lint/zettel-lint#templating-for-the-index-and-import-options">templating guide</a> in the README.</p>
+        <p><a href="commands/index.html">Read the <code>index</code> command guide →</a></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="index.html">zettel-lint home</a></p>
+      <p><a href="file-adapter.md">Programmatic API guide</a> · <a href="https://github.com/zettel-lint/zettel-lint">Repository</a></p>
+    </footer>
+  </body>
+</html>
