@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+
   --background: #101511;
   --surface: #171f19;
   --surface-raised: #1d2920;
@@ -11,6 +12,7 @@
   --amber: #f0c674;
   --red: #ff9a8b;
   --content-width: 70rem;
+
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   background: var(--background);
   color: var(--text);
@@ -128,6 +130,17 @@ pre code {
   text-decoration: none;
 }
 
+.side-panel a {
+  text-decoration: none;
+}
+
+.command-nav a {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  text-decoration: none;
+}
+
 .site-nav a:hover,
 .site-nav a[aria-current="page"] {
   color: var(--bright-green);
@@ -163,6 +176,12 @@ pre code {
 .hero {
   max-width: 53rem;
   padding-block: 2rem 3.5rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
 }
 
 .hero h1 {
@@ -276,13 +295,6 @@ pre code {
   margin-bottom: 1.2rem;
 }
 
-.section-heading h2,
-h1,
-h2,
-h3 {
-  line-height: 1.2;
-}
-
 .section-heading h2 {
   margin-bottom: 0.4rem;
   font-size: clamp(1.5rem, 3vw, 2rem);
@@ -311,10 +323,6 @@ h3 {
   color: var(--green);
 }
 
-.card p:last-child {
-  margin-bottom: 0;
-}
-
 .page-heading {
   max-width: 52rem;
   margin-bottom: 2.5rem;
@@ -328,6 +336,10 @@ h3 {
 
 .page-heading p {
   color: var(--muted);
+}
+
+.card p:last-child {
+  margin-bottom: 0;
 }
 
 .content-grid {
@@ -357,10 +369,6 @@ h3 {
 
 .side-panel ul {
   padding-left: 1.2rem;
-}
-
-.side-panel a {
-  text-decoration: none;
 }
 
 .callout {
@@ -411,13 +419,6 @@ h3 {
   margin-block: 1.5rem;
 }
 
-.command-nav a {
-  padding: 0.4rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 0.35rem;
-  text-decoration: none;
-}
-
 .command-nav a[aria-current="page"] {
   border-color: var(--green);
   background: var(--surface-raised);
@@ -448,7 +449,7 @@ h3 {
   vertical-align: middle;
 }
 
-@media (max-width: 46rem) {
+@media (width <= 46rem) {
   .site-header {
     align-items: flex-start;
     flex-direction: column;
@@ -485,7 +486,7 @@ h3 {
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
   }
 

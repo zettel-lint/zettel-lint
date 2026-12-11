@@ -42,7 +42,7 @@
 ## References
 
 {{#notes}}
-[{{id}}]: {{uripath}} ({{`title}})
+[{{id}}]: {{{fullpath}}} ({{`title}})
 {{/notes}}</code></pre>
         <p class="sample-label">Illustrative rendered excerpt</p>
         <div class="sample-output">## Tags
@@ -51,21 +51,21 @@
 
 ## References
 
-[20261211120000]: reading-notes.md (Reading notes)
-[20261211121000]: research-plan.md (Research plan)</div>
+[20261211120000]: notes/reading-notes.md (Reading notes)
+[20261211121000]: notes/research-plan.md (Research plan)</div>
         <p class="muted">The rendered values depend on the notes in your vault. See the <a href="commands/index.html">index command guide</a> for available options.</p>
       </section>
 
       <section class="section" aria-labelledby="custom-title">
         <div class="section-heading">
           <h2 id="custom-title">A compact custom template</h2>
-          <p>Make a shorter list by iterating over <code>notes</code> and selecting fields such as <code>id</code>, <code>title</code>, and <code>uripath</code>.</p>
+          <p>Make a shorter list by iterating over <code>notes</code> and selecting fields such as <code>id</code>, <code>title</code>, and <code>fullpath</code>.</p>
         </div>
         <p class="sample-label">custom-list.mustache</p>
         <pre><code># My note index
 
 {{#notes}}
-- [{{title}}]({{uripath}}) — `{{id}}`
+- [{{title}}]({{{fullpath}}}) — `{{id}}`
 {{/notes}}</code></pre>
         <p>Save the template, then pass its path to <code>--template-file</code>:</p>
         <pre><code>zettel-lint index \
@@ -75,8 +75,8 @@
         <p class="sample-label">Illustrative rendered excerpt</p>
         <div class="sample-output"># My note index
 
-- [Reading notes](reading-notes.md) — `20261211120000`
-- [Research plan](research-plan.md) — `20261211121000`</div>
+- [Reading notes](notes/reading-notes.md) — `20261211120000`
+- [Research plan](notes/research-plan.md) — `20261211121000`</div>
       </section>
 
       <section class="section callout" aria-labelledby="template-data-title">
