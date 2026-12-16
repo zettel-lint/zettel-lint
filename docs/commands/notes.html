@@ -40,7 +40,7 @@
           </div>
 
           <h2 id="legacy-usage">Legacy usage</h2>
-          <p>The command can convert numeric ID links such as <code>[202309011234]</code> to matching wiki links when the target note is present.</p>
+          <p>The command converts resolvable numeric ID links such as <code>[202309011234]</code> to matching wiki links even if <code>--wiki-links-from-id</code> is omitted. The option only changes verbose header output and does not control conversion.</p>
           <pre><code>zettel-lint notes --path ./notes --wiki-links-from-id</code></pre>
 
           <h2 id="options">Options</h2>
@@ -48,8 +48,8 @@
             <thead><tr><th>Option</th><th>Description</th></tr></thead>
             <tbody>
               <tr><td><code>-p, --path &lt;path&gt;</code></td><td>Root directory to search. Default: <code>.</code>.</td></tr>
-              <tr><td><code>-i, --ignore-dirs &lt;path...&gt;</code></td><td>Paths or patterns to exclude from the search.</td></tr>
-              <tr><td><code>-w, --wiki-links-from-id</code></td><td>Convert resolvable numeric ID links into wiki links.</td></tr>
+              <tr><td><code>-i, --ignore-dirs &lt;path...&gt;</code></td><td>Glob patterns to exclude from the search. To exclude a directory and all its contents, use a quoted pattern such as <code>"./notes/private/**"</code>.</td></tr>
+              <tr><td><code>-w, --wiki-links-from-id</code></td><td>Ineffective; resolvable numeric ID links are converted even when this flag is omitted. It only changes verbose header output.</td></tr>
               <tr><td><code>-o, --show-orphans</code></td><td>Inactive; this option does not display orphan links.</td></tr>
               <tr><td><code>--json-debug-output</code></td><td>Inactive; this option does not print intermediate JSON.</td></tr>
               <tr><td><code>--no-wiki</code></td><td>Ineffective for this deprecated command; numeric links may still be converted to wiki links and files may be written.</td></tr>
