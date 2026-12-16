@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Import Trello board exports as Markdown notes with zettel-lint import.">
+    <title>import command — zettel-lint</title>
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="../index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../examples.html">Examples</a>
+        <a href="index.html" aria-current="page">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <header class="page-heading">
+        <p class="eyebrow">Command guide</p>
+        <h1><code>zettel-lint import</code></h1>
+        <p>Import notes from supported third-party sources. The current importer supports Trello board JSON exports and direct Trello board downloads.</p>
+        <nav class="command-nav" aria-label="Subcommand pages">
+          <a href="index.html">index</a>
+          <a href="import.html" aria-current="page">import</a>
+          <a href="fix.html">fix</a>
+          <a href="notes.html">notes (deprecated)</a>
+        </nav>
+      </header>
+
+      <div class="content-grid">
+        <article>
+          <div class="callout"><p>zettel-lint is an independent project and is not affiliated with, endorsed by, or sponsored by Trello or Atlassian.</p></div>
+
+          <h2 id="trello-export">Import a Trello export</h2>
+          <p>Export a board as JSON, then point <code>--path</code> at the export and <code>--output-folder</code> at the destination:</p>
+          <pre><code>zettel-lint import \
+  --source trello \
+  --path ./board.json \
+  --output-folder ./imported-notes</code></pre>
+          <div class="callout warning"><p>Import can create or overwrite files in its destination. Review the output folder and keep a backup of anything that must not be replaced.</p></div>
+
+          <h2 id="options">Options</h2>
+          <table class="option-table">
+            <thead><tr><th>Option</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>-s, --source &lt;name&gt;</code></td><td>Source type. Required; currently supports <code>trello</code>.</td></tr>
+              <tr><td><code>-p, --path &lt;path&gt;</code></td><td>Input file or search path. Required.</td></tr>
+              <tr><td><code>-o, --output-folder &lt;path&gt;</code></td><td>Destination for imported notes. Default: <code>../import/</code>.</td></tr>
+              <tr><td><code>--trello-api-key &lt;key&gt;</code></td><td>Trello API key for downloading a board directly.</td></tr>
+              <tr><td><code>--trello-board &lt;idOrName&gt;</code></td><td>Trello board ID or name for a direct download.</td></tr>
+              <tr><td><code>--trello-token &lt;token&gt;</code></td><td>Trello token; required when resolving a board by name.</td></tr>
+              <tr><td><code>--json-debug-output</code></td><td>Print intermediate JSON representations.</td></tr>
+              <tr><td><code>-v, --verbose</code></td><td>Print additional progress output.</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="aliases">Aliases</h2>
+          <p><code>sync</code> is an alias for <code>import</code>.</p>
+
+          <div class="callout">
+            <p><strong>Using Trello credentials?</strong> Keep API keys and tokens private. Do not paste them into public issues or commit them to your repository. Read the repository’s <a href="https://github.com/zettel-lint/zettel-lint#trello-api-key-and-token">Trello credential instructions</a> before using direct downloads.</p>
+          </div>
+        </article>
+        <aside class="side-panel">
+          <h2>In this guide</h2>
+          <ul>
+            <li><a href="#trello-export">Import a Trello export</a></li>
+            <li><a href="#options">Options</a></li>
+            <li><a href="#aliases">Aliases</a></li>
+          </ul>
+          <p>Source: <a href="https://github.com/zettel-lint/zettel-lint/blob/main/src/cli/zl-import.ts">CLI options</a> · <a href="https://github.com/zettel-lint/zettel-lint#trello-api-key-and-token">Trello credentials</a></p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">zettel-lint home</a></p>
+      <p><a href="index.html">← Previous: index</a> · <a href="fix.html">Next: fix →</a></p>
+    </footer>
+  </body>
+</html>
