@@ -1,6 +1,6 @@
 ---
 title: Readme
-references: [[00000001-another-file]]
+references: [00000001]
 notes: YAML top matter is supported
 ---
 
@@ -32,7 +32,7 @@ This is a link to a [Page that doesn't exist](404.md)
 
 [[This is a link to a page that doesn't exist - an orphan]]
 
-[[00000000-dummy-file]] points back here
+[00000000] points back here
 
 [ ] This is a task
 
@@ -190,4 +190,4 @@ Each note has the following properties:
   * `{{?tag?sort(key)/filter/}}{{/?tag}}` will sort the results according to the specified key, or alphabetically by name if the key name is not supplied.
   * `{{?tag?distinct()/filter/}}{{/?tag}}` will remove duplicate entries while preserving the first occurrence.
 
-[[00000000-dummy-file]]: ./00000000-dummy-file.md
+[00000000]: ./00000000-dummy-file.md
