@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Apply Markdown maintenance rules with zettel-lint fix.">
+    <title>fix command — zettel-lint</title>
+    <link rel="stylesheet" href="../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="../index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../examples.html">Examples</a>
+        <a href="index.html" aria-current="page">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <header class="page-heading">
+        <p class="eyebrow">Command guide</p>
+        <h1><code>zettel-lint fix</code></h1>
+        <p>Apply selected rules to Markdown files, either in place or into a separate output directory.</p>
+        <nav class="command-nav" aria-label="Subcommand pages">
+          <a href="index.html">index</a>
+          <a href="import.html">import</a>
+          <a href="fix.html" aria-current="page">fix</a>
+          <a href="notes.html">notes (deprecated)</a>
+        </nav>
+      </header>
+
+      <div class="content-grid">
+        <article>
+          <h2 id="quick-start">Quick start</h2>
+          <p>To write fixed files to a separate directory, specify <code>--output-dir</code>. Without it, files are updated in place.</p>
+          <pre><code>zettel-lint fix \
+  --path ./notes \
+  --output-dir ./fixed-notes \
+  --rules trailing-newline id-to-wiki-links</code></pre>
+          <div class="callout warning"><p>When <code>--output-dir</code> is omitted, selected rules can modify the original notes. Back up files first if you need to preserve their current contents.</p></div>
+
+          <h2 id="rules">Available rules</h2>
+          <ul>
+            <li><code>trailing-newline</code> — ensure a trailing newline.</li>
+            <li><code>inline-properties-to-frontmatter</code> — copy inline properties to YAML frontmatter; add <code>--move</code> to move them instead.</li>
+            <li><code>id-to-wiki-links</code> — convert resolvable numeric ID links to wiki links.</li>
+            <li><code>frontmatter-template</code> — add a YAML frontmatter template to files that do not already have frontmatter.</li>
+          </ul>
+
+          <h2 id="options">Options</h2>
+          <table class="option-table">
+            <thead><tr><th>Option</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>-p, --path &lt;path&gt;</code></td><td>Root directory to search. Default: <code>.</code>.</td></tr>
+              <tr><td><code>-i, --ignore-dirs &lt;path...&gt;</code></td><td>Paths or patterns to exclude from the search.</td></tr>
+              <tr><td><code>-o, --output-dir &lt;path&gt;</code></td><td>Directory for fixed files. Defaults to the input path, so files are updated in place.</td></tr>
+              <tr><td><code>-r, --rules &lt;rule...&gt;</code></td><td>Rules to apply. Defaults to no rules.</td></tr>
+              <tr><td><code>-f, --property-filter &lt;regex...&gt;</code></td><td>Regex patterns for inline properties; applies to the inline-properties rule.</td></tr>
+              <tr><td><code>-m, --move</code></td><td>Move inline properties instead of copying them.</td></tr>
+              <tr><td><code>-t, --frontmatter-template &lt;template&gt;</code></td><td>YAML frontmatter template for files missing frontmatter.</td></tr>
+              <tr><td><code>-v, --verbose</code></td><td>Print additional progress output.</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="aliases">Aliases</h2>
+          <p><code>lint</code> is an alias for <code>fix</code>.</p>
+        </article>
+        <aside class="side-panel">
+          <h2>In this guide</h2>
+          <ul>
+            <li><a href="#quick-start">Quick start</a></li>
+            <li><a href="#rules">Available rules</a></li>
+            <li><a href="#options">Options</a></li>
+            <li><a href="#aliases">Aliases</a></li>
+          </ul>
+          <p>Source: <a href="https://github.com/zettel-lint/zettel-lint/blob/main/src/cli/zl-fix.ts">CLI options</a> · <a href="https://github.com/zettel-lint/zettel-lint/blob/main/src/rules">Fix rules</a></p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="../index.html">zettel-lint home</a></p>
+      <p><a href="import.html">← Previous: import</a> · <a href="notes.html">Next: notes →</a></p>
+    </footer>
+  </body>
+</html>
