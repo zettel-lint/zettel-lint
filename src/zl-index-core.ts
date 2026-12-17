@@ -36,14 +36,19 @@ export async function collectFromFile(filename: FilePath, program: ZlIndexOption
 
   const lastDot = name.lastIndexOf(".");
   const fallbackTitle = lastDot !== -1 ? name.slice(0, lastDot) : name;
+  const id = idFromFilename(filename);
+  const wikiname = name ? name.slice(0, -3) : name;
+  const hasDistinctWikiName = wikiname && id && /^\d{8,14}$/.test(id) && wikiname !== id;
 
   return {
-    id: idFromFilename(filename),
+    id,
     filename: name,
     urifilename: encodeURIComponent(name),
     fullpath: filename,
     uripath: filename.split("/").map(segment => encodeURIComponent(segment).replace(/%40/g, "@")).join("/"),
-    wikiname: name ? name.slice(0, -3) : name,
+    wikiname,
+    linkId: hasDistinctWikiName ? `[${wikiname}]` : id,
+    linkKey: hasDistinctWikiName ? `[[${wikiname}]]` : `[${id}]`,
     title: capturedTitle && capturedTitle.length > 0 ? capturedTitle : fallbackTitle,
     matchData,
   };

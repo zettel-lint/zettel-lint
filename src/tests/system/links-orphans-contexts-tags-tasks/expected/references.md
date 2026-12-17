@@ -18,10 +18,10 @@ title: References
   * [[xxxxxxxxxxxxx]], 
   * No backlinks
 * [Testing file][links] = `links-orphans-contexts-tags.md`:
-  * [00000001], [00000000], 
+  * [[00000001-another-file]], [[00000000-dummy-file]], 
   * No backlinks
 * [Readme][README] = `README.md`:
-  * [00000001], [00000000], [[wiki-links]], 
+  * [[00000001-another-file]], [[00000000-dummy-file]], [[wiki-links]], 
   * No backlinks
 * [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] = `File with URL @ invalid characters.md`:
   * [[00000000-dummy-file]], 
@@ -32,12 +32,12 @@ title: References
 * [Contributor Covenant Code of Conduct][CODE_OF_CONDUCT] = `CODE_OF_CONDUCT.md`:
   * No links
   * No backlinks
-* [00000001-another-file][00000001] = `00000001-another-file.md`:
+* [00000001-another-file][[00000001-another-file]] = `00000001-another-file.md`:
   * No links
   * [links], [README], 
-* [00000000-dummy-file][00000000] = `00000000-dummy-file.md`:
+* [00000000-dummy-file][[00000000-dummy-file]] = `00000000-dummy-file.md`:
   * No links
-  * [links], [README], 
+  * [links], [README], [File with URL @ invalid characters], 
 
 </details>
 
@@ -48,7 +48,6 @@ title: References
 
 *  `tasks`: [[xxxxxxxxxxxxx]], 
 *  `README`: [[wiki-links]], 
-*  `File with URL @ invalid characters`: [[00000000-dummy-file]], 
 
 </details>
 
@@ -159,5 +158,5 @@ title: References
 [File with URL @ invalid characters]: File%20with%20URL%20@%20invalid%20characters.md (File with URL @ invalid characters [[00000000-dummy-file]])
 [CONTRIBUTING]: CONTRIBUTING.md (Contributing to the project)
 [CODE_OF_CONDUCT]: CODE_OF_CONDUCT.md (Contributor Covenant Code of Conduct)
-[00000001]: 00000001-another-file.md (00000001-another-file)
-[00000000]: 00000000-dummy-file.md (00000000-dummy-file)
+[[00000001-another-file]]: 00000001-another-file.md (00000001-another-file)
+[[00000000-dummy-file]]: 00000000-dummy-file.md (00000000-dummy-file)

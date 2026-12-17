@@ -4,6 +4,8 @@ export class fileWikiLinks {
   filename: string | undefined;
   urifilename: string | undefined;
   wikiname: string | undefined;
+  linkId?: string | undefined;
+  linkKey?: string | undefined;
   fullpath: string | undefined;
   uripath: string | undefined;
   matchData: { [collector: string]: string[]; } = {};
@@ -13,6 +15,9 @@ export class formatData {
   id: string | undefined;
   title: string | undefined;
   filename: string | undefined;
+  wikiname: string | undefined;
+  linkId?: string | undefined;
+  linkKey?: string | undefined;
   urifilename: string | undefined;
   fullpath: string | undefined;
   uripath: string | undefined;
@@ -27,6 +32,9 @@ export class formatData {
  * Undefined titles or IDs appear as the literal text `undefined`.
  */
 export function formatLink(ref: formatData): string {
+  if (ref.wikiname && ref.id && ref.wikiname !== ref.id) {
+    return `[${ref.title}][[${ref.wikiname}]]`;
+  }
   return `[${ref.title}][${ref.id}]`;
 }
 
@@ -55,10 +63,12 @@ export function collectBacklinks(references: Iterable<formatData>) {
       const targetId = ref.id ?? ref.filename ?? "";
       for (let j = 0; j < tags.length; j++) {
         const rawTag = tags[j];
-        // Performance optimization: O(1) string slicing without string replace/regex overhead
-        const start = rawTag.startsWith("[") ? 1 : 0;
-        const end = rawTag.endsWith("]") ? rawTag.length - 1 : rawTag.length;
-        const tag = start < end ? rawTag.substring(start, end) : (start === 0 && end === rawTag.length ? rawTag : "");
+        let tag = rawTag;
+        if (tag.startsWith("[[") && tag.endsWith("]]")) {
+          tag = tag.substring(2, tag.length - 2);
+        } else if (tag.startsWith("[") && tag.endsWith("]")) {
+          tag = tag.substring(1, tag.length - 1);
+        }
         let list = tagList.get(tag);
         if (!list) {
           list = [];
@@ -82,7 +92,12 @@ export function invertDictionary(references: formatData[]): { [tag: string]: str
       // Performance optimization: Compute formatted link once per ref instead of per tag
       const link = formatLink(ref);
       for (let j = 0; j < tags.length; j++) {
-        const tag = tags[j];
+        let tag = tags[j];
+        if (tag.startsWith("[[") && tag.endsWith("]]")) {
+          tag = tag.substring(2, tag.length - 2);
+        } else if (tag.startsWith("[") && tag.endsWith("]")) {
+          tag = tag.substring(1, tag.length - 1);
+        }
         // Security: Prevent prototype pollution from dangerous keys
         if (tag === "__proto__" || tag === "constructor" || tag === "prototype") {
           continue;

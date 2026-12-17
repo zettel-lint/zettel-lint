@@ -12,7 +12,7 @@ title: References
 <summary>Show Links</summary>
 
 {{#Links}}{{#value}}
-* [{{title}}][{{id}}] = `{{{filename}}}`:
+* [{{title}}][{{{linkId}}}] = `{{{filename}}}`:
   * {{#data}}{{.}}, {{/data}}{{^data}}No links{{/data}}
   * {{#bag}}[{{.}}], {{/bag}}{{^bag}}No backlinks{{/bag}}
 {{/value}}{{/Links}}
@@ -36,7 +36,7 @@ title: References
 <summary>Show Contexts</summary>
 
 {{#Contexts}}
-* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{/value}}
+* {{{key}}} => {{#value}}[{{{title}}}][{{{linkId}}}]{{/value}}
 {{/Contexts}}
 
 </details>
@@ -47,7 +47,7 @@ title: References
 <summary>Show Tags</summary>
 
 {{#Tags}}
-* {{{key}}} => {{#value}}[{{{title}}}][{{id}}]{{^last}}, {{/last}}{{/value}}
+* {{{key}}} => {{#value}}[{{{title}}}][{{{linkId}}}]{{^last}}, {{/last}}{{/value}}
 {{/Tags}}
 
 </details>
@@ -58,7 +58,7 @@ title: References
 <summary>Show Tasks</summary>
 
 {{#Tasks}}
-* {{{key}}} =>{{#value}} [{{{title}}}][{{id}}] in [[{{{filename}}}]]{{/value}}
+* {{{key}}} =>{{#value}} [{{{title}}}][{{{linkId}}}] in [[{{{filename}}}]]{{/value}}
 {{/Tasks}}
 
 </details>
@@ -66,5 +66,5 @@ title: References
 ## References
 
 {{#notes}}
-[{{id}}]: {{uripath}} ({{`title}})
+{{{linkKey}}}: {{uripath}} ({{`title}})
 {{/notes}}
