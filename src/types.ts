@@ -8,6 +8,7 @@ export class fileWikiLinks {
   linkKey?: string | undefined;
   fullpath: string | undefined;
   uripath: string | undefined;
+  numericLinkKey?: string | undefined;
   matchData: { [collector: string]: string[]; } = {};
 }
 
@@ -27,15 +28,17 @@ export class formatData {
   bag: any[] = [];
 }
 
+export function resolveLinkId(id: string | undefined, wikiname: string | undefined): string | undefined {
+  return id && /^\d{8,14}$/.test(id) && wikiname ? wikiname : id;
+}
+
 /**
- * Formats a Markdown reference link as `[title][id]` without escaping either value.
- * Undefined titles or IDs appear as the literal text `undefined`.
+ * Formats a Markdown reference link as `[title][label]` without escaping either value.
+ * Undefined titles or labels appear as the literal text `undefined`.
  */
 export function formatLink(ref: formatData): string {
-  if (ref.wikiname && ref.id && ref.wikiname !== ref.id) {
-    return `[${ref.title}][[${ref.wikiname}]]`;
-  }
-  return `[${ref.title}][${ref.id}]`;
+  const linkId = ref.linkId ?? resolveLinkId(ref.id, ref.wikiname);
+  return `[${ref.title}][${linkId}]`;
 }
 
 export function min(x: number, y: number): number | undefined {

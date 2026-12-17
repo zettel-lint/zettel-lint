@@ -59,17 +59,16 @@ export class WikiCollector extends RegexCollector {
     for (let i = 0; i < references.length; i++) {
       const r = references[i];
       const linksStr = r.data && r.data.length > 0 ? r.data.join(",") : "No links";
-      const backlinkKeys = [
-        r.wikiname,
-        r.filename?.replace(/\.md$/, ""),
-        r.id,
-      ].filter((key): key is string => Boolean(key));
-      let backlinks: string[] | undefined;
+      const backlinkKeys = new Set([r.wikiname, r.filename?.replace(/\.md$/, ""), r.id]);
+      const backlinks: string[] = [];
       for (const key of backlinkKeys) {
-        backlinks = backList[key];
-        if (backlinks) break;
+        if (!key) continue;
+        const matches = backList[key];
+        if (matches) {
+          for (const match of matches) backlinks.push(match);
+        }
       }
-      const backlinksStr = backlinks ? backlinks.join(",") : "No backlinks";
+      const backlinksStr = backlinks.length > 0 ? backlinks.join(",") : "No backlinks";
       if (i > 0) {
         result += "\n";
       }

@@ -8,7 +8,7 @@ import { Templator } from "./Templator.js";
 import { escapeGlobPath, FileAdapter, FilePath, joinSearchPattern, parentFilePath, toSearchPattern } from "./file-system.js";
 import { idFromFilename } from "./file-handling.js";
 import { ZlIndexOptions } from "./core-options.js";
-import type { fileWikiLinks } from "./types.js";
+import { resolveLinkId, type fileWikiLinks } from "./types.js";
 
 const collectors: Collector[] = [new WikiCollector(), new ContextCollector(), new TagCollector(), new TaskCollector()];
 
@@ -38,7 +38,7 @@ export async function collectFromFile(filename: FilePath, program: ZlIndexOption
   const fallbackTitle = lastDot !== -1 ? name.slice(0, lastDot) : name;
   const id = idFromFilename(filename);
   const wikiname = name ? name.slice(0, -3) : name;
-  const hasDistinctWikiName = wikiname && id && /^\d{8,14}$/.test(id) && wikiname !== id;
+  const linkId = resolveLinkId(id, wikiname);
 
   return {
     id,
@@ -47,8 +47,9 @@ export async function collectFromFile(filename: FilePath, program: ZlIndexOption
     fullpath: filename,
     uripath: filename.split("/").map(segment => encodeURIComponent(segment).replace(/%40/g, "@")).join("/"),
     wikiname,
-    linkId: hasDistinctWikiName ? `[${wikiname}]` : id,
-    linkKey: hasDistinctWikiName ? `[[${wikiname}]]` : `[${id}]`,
+    linkId,
+    linkKey: `[${linkId}]`,
+    numericLinkKey: linkId !== id ? `[${id}]` : undefined,
     title: capturedTitle && capturedTitle.length > 0 ? capturedTitle : fallbackTitle,
     matchData,
   };
