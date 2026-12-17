@@ -53,11 +53,12 @@ async function runFixer(program: ZlFixCommandOptions): Promise<void> {
   if (program.config) {
     try {
       const fileConfig = await loadFixConfig(program.config);
+      const hasCommandLineRules = effectiveRules.length > 0;
       // Acceptance Criterion 1: If a rule is provided in the file and on the command line, command line takes preference
-      if (effectiveRules.length === 0 && fileConfig.rules) {
+      if (!hasCommandLineRules && fileConfig.rules) {
         effectiveRules = fileConfig.rules.map((r) => (typeof r === "string" ? r : r.name));
       }
-      if (fileConfig.rules) {
+      if (!hasCommandLineRules && fileConfig.rules) {
         ruleConfigs = fileConfig.rules.map((r): RuleExecutionConfig => {
           if (typeof r === "string") {
             return { name: r };

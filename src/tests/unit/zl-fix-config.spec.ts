@@ -91,6 +91,12 @@ move: false
     [{ rules: [""] }, "rules[0].name"],
     [{ rules: [{ name: "trailing-newline", include: "*.md" }] }, "rules[0].include"],
     [{ rules: [{ name: "trailing-newline", include: [2] }] }, "rules[0].include"],
+    [{ rules: [{ name: "trailing-newline", move: "true" }] }, "rules[0].move"],
+    [{ ignoreDirs: "notes" }, "ignoreDirs"],
+    [{ ignoreDirs: [2] }, "ignoreDirs"],
+    [{ propertyFilter: "^inline$" }, "propertyFilter"],
+    [{ propertyFilter: [2] }, "propertyFilter"],
+    [{ move: "true" }, "move"],
     [[], "Configuration file must contain an object"],
   ])("rejects invalid configuration %j", async (value: unknown, field: string) => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "zl-config-"));
@@ -167,6 +173,35 @@ move: false
     expect(parsed.opts().rules).toEqual(["inline-properties-to-frontmatter"]);
 
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  test("CLI rules ignore file-configured per-rule globs", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "zl-rule-override-"));
+    const file = path.join(tmpDir, "note.md");
+    const configFile = path.join(tmpDir, "config.json");
+    fs.writeFileSync(file, "content");
+    fs.writeFileSync(configFile, JSON.stringify({
+      rules: [{
+        name: "trailing-newline",
+        include: ["excluded/*.md"],
+      }],
+    }));
+
+    try {
+      await fixerCommand().parseAsync([
+        "node",
+        "zl",
+        "--path",
+        tmpDir,
+        "--config",
+        configFile,
+        "--rules",
+        "trailing-newline",
+      ]);
+      expect(fs.readFileSync(file, "utf8")).toBe("content\n");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   test.each([

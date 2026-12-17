@@ -1,6 +1,6 @@
 ---
 title: Readme
-references: [00000001]
+references: [[00000001-another-file]]
 notes: YAML top matter is supported
 ---
 
@@ -32,7 +32,7 @@ This is a link to a [Page that doesn't exist](404.md)
 
 [[This is a link to a page that doesn't exist - an orphan]]
 
-[00000000] points back here
+[[00000000-dummy-file]] points back here
 
 [ ] This is a task
 
@@ -122,10 +122,10 @@ Options:
 * `-o, --output-dir <path>` - Directory to output fixed files to. If not specified, files will be updated in place. (default: the `--path` directory)
 * `-r, --rules <rule...>` - Rules to use (e.g., `trailing-newline`, `inline-properties-to-frontmatter`, `id-to-wiki-links`)
 * `-f, --property-filter <regex...>` - Regex patterns to filter which properties to copy or move to frontmatter. Only applies to inline-properties-to-frontmatter rule.
-  * e.g. Use `author` to match `[author:: alice]` or `[authors:: alice, bob]` ; use `^author$` if you only want to match the first. 
+  * e.g. Use `author` to match `[author:: alice]` or `[authors:: alice, bob]`; use `^author$` if you only want to match the first.
 * `-m, --move` - Move inline properties to frontmatter instead of copying (default: false)
 
-Configuration rule `include` and `exclude` globs match input file paths relative to the CLI working directory, independently of `--output-dir` and ignored directories. For example, with `--path notes`, use `notes/*.md`. Patterns can also match a path suffix; `*` matches within one path segment, `**` matches across directories, and `?` matches one non-separator character. Per-rule `move` and `propertyFilter` override top-level configuration defaults; `--move` takes precedence over per-rule `move`.
+Configuration rule `include` and `exclude` globs match input file paths relative to the CLI working directory, independently of `--output-dir` and ignored directories. For example, with `--path notes`, use `notes/*.md`. Globs match the full candidate path rather than implicitly matching a suffix, so use `**/file.*` to match `file.*` at any depth. `*` matches within one path segment, `**` matches across directories, and `?` matches one non-separator character. Per-rule `move` and `propertyFilter` override top-level configuration defaults; `--move` takes precedence over per-rule `move`.
 * `-v, --verbose` - Show additional output
 
 #### Existing Rules
@@ -190,4 +190,4 @@ Each note has the following properties:
   * `{{?tag?sort(key)/filter/}}{{/?tag}}` will sort the results according to the specified key, or alphabetically by name if the key name is not supplied.
   * `{{?tag?distinct()/filter/}}{{/?tag}}` will remove duplicate entries while preserving the first occurrence.
 
-[00000000]: ./00000000-dummy-file.md
+[[00000000-dummy-file]]: ./00000000-dummy-file.md

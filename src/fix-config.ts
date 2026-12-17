@@ -49,6 +49,15 @@ export async function loadFixConfig(input: string): Promise<FixConfigFile> {
   }
 
   const config = parsed as Record<string, unknown>;
+  for (const key of ["ignoreDirs", "propertyFilter"]) {
+    const value = config[key];
+    if (value !== undefined && (!Array.isArray(value) || value.some(item => typeof item !== "string"))) {
+      throw new Error(`${key} must be an array of strings`);
+    }
+  }
+  if (config.move !== undefined && typeof config.move !== "boolean") {
+    throw new Error("move must be a boolean");
+  }
   if (config.rules !== undefined) {
     if (!Array.isArray(config.rules)) {
       throw new Error("rules must be an array");
@@ -71,6 +80,9 @@ export async function loadFixConfig(input: string): Promise<FixConfigFile> {
         if (value !== undefined && (!Array.isArray(value) || value.some(item => typeof item !== "string"))) {
           throw new Error(`${field}.${key} must be an array of strings`);
         }
+      }
+      if (entry.move !== undefined && typeof entry.move !== "boolean") {
+        throw new Error(`${field}.move must be a boolean`);
       }
     });
   }
