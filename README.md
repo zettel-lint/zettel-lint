@@ -32,8 +32,6 @@ This is a link to a [Page that doesn't exist](404.md)
 
 [[This is a link to a page that doesn't exist - an orphan]]
 
-[00000000] points back here
-
 [ ] This is a task
 
 [x] This completed task is ignored
@@ -157,7 +155,7 @@ Use `zl fix --rules id-to-wiki-links` instead of `zl notes --wiki-links-from-id`
 
 ## Templating (for the `index` and `import` options)
 
-Some features accept a mustache based template to generate their output. See [references.md.mustache](src/references.md.mustache) for an example.
+Some features accept a mustache based template to generate their output. See [the template reference](https://zettel-lint.github.io/zettel-lint/template-reference.html) and [references.md.mustache](src/references.md.mustache) for examples.
 
 For the indexer, there is a `{{#notes}}` collection with all notes, as well as a collection named after each collector.
 
@@ -186,5 +184,3 @@ Each note has the following properties:
 * `{{?tag/filter/}}{{/?tag}}` Using a ? at the start of a tag pair will filter any output using the specified regular expression. An empty filter will match everything.
   * `{{?tag?sort(key)/filter/}}{{/?tag}}` will sort the results according to the specified key, or alphabetically by name if the key name is not supplied.
   * `{{?tag?distinct()/filter/}}{{/?tag}}` will remove duplicate entries while preserving the first occurrence.
-
-[00000000]: ./00000000-dummy-file.md
