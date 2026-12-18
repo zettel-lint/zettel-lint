@@ -137,7 +137,7 @@ move: false
       fs.writeFileSync(path.join(notes, "file.md"), "content");
       const config = path.join(tmpDir, "config.json");
       fs.writeFileSync(config, JSON.stringify({ rules: [{ name: "trailing-newline",
-        include: [path.relative(process.cwd(), notes).split(path.sep).join("/") + "/file.*"],
+        include: [`${path.relative(process.cwd(), notes).split(path.sep).join("/")}/file.*`],
       }] }));
       await fixerCommand().parseAsync(["node", "zl", "--path", notes, "--config", config,
         ...(output ? ["--output-dir", path.join(tmpDir, output)] : [])]);
