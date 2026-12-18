@@ -103,6 +103,9 @@ export async function indexer(
     fileResults.push(...batchResults);
   }
   const references = fileResults.filter((result): result is fileWikiLinks => result !== null);
+  references.sort((a, b) =>
+    (a.filename ?? "").localeCompare(b.filename ?? "", undefined, { numeric: true })
+  );
 
   const template = await adapter.readFile(program.templateFile);
   const templator = new Templator(references, collectors);

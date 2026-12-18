@@ -1,6 +1,6 @@
 ---
-created: 2026-12-18T11:19:12.101Z
-modified: 2026-12-18T11:19:12.102Z
+created: 2026-12-18T11:28:02.141Z
+modified: 2026-12-18T11:28:02.142Z
 title: References
 ---
 
@@ -11,33 +11,33 @@ title: References
 <details>
 <summary>Show Links</summary>
 
-* [&quot;vision - (my frustrations and goals) - &amp; roadmap&quot;][vision] = `vision.md`:
+* [00000000-dummy-file][00000000-dummy-file] = `00000000-dummy-file.md`:
   * No links
-  * No backlinks
-* [Zettel Linter][tasks] = `tasks.md`:
-  * [[xxxxxxxxxxxxx]],
-  * No backlinks
-* [Readme][README] = `README.md`:
-  * [00000001], [00000000], [[wiki-links]],
-  * No backlinks
-* [Testing file][links] = `links-orphans-contexts-tags.md`:
-  * [00000001], [00000000],
-  * No backlinks
-* [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] = `File with URL @ invalid characters.md`:
-  * [[00000000-dummy-file]],
+  * [File with URL @ invalid characters], [links], [README],
+* [00000001-another-file][00000001-another-file] = `00000001-another-file.md`:
+  * No links
+  * [links], [README],
+* [Contributor Covenant Code of Conduct][CODE_OF_CONDUCT] = `CODE_OF_CONDUCT.md`:
+  * No links
   * No backlinks
 * [Contributing to the project][CONTRIBUTING] = `CONTRIBUTING.md`:
   * No links
   * No backlinks
-* [Contributor Covenant Code of Conduct][CODE_OF_CONDUCT] = `CODE_OF_CONDUCT.md`:
+* [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] = `File with URL @ invalid characters.md`:
+  * [[00000000-dummy-file]],
+  * No backlinks
+* [Testing file][links] = `links-orphans-contexts-tags.md`:
+  * [00000001], [00000000],
+  * No backlinks
+* [Readme][README] = `README.md`:
+  * [00000001], [00000000], [[wiki-links]],
+  * No backlinks
+* [Zettel Linter][tasks] = `tasks.md`:
+  * [[xxxxxxxxxxxxx]],
+  * No backlinks
+* [&quot;vision - (my frustrations and goals) - &amp; roadmap&quot;][vision] = `vision.md`:
   * No links
   * No backlinks
-* [00000001-another-file][00000001-another-file] = `00000001-another-file.md`:
-  * No links
-  * [README], [links],
-* [00000000-dummy-file][00000000-dummy-file] = `00000000-dummy-file.md`:
-  * No links
-  * [README], [links], [File with URL @ invalid characters],
 
 </details>
 
@@ -46,8 +46,8 @@ title: References
 <details>
 <summary>Show Orphans</summary>
 
-*  `tasks`: [[xxxxxxxxxxxxx]],
 *  `README`: [[wiki-links]],
+*  `tasks`: [[xxxxxxxxxxxxx]],
 
 </details>
 
@@ -64,10 +64,10 @@ title: References
 <details>
 <summary>Show Tags</summary>
 
+* #hashtag => [Testing file][links], [Readme][README], [Readme][README],
 * #Recurring => [Zettel Linter][tasks],
 * #Template => [Zettel Linter][tasks],
 * #ToDo => [Zettel Linter][tasks],
-* #hashtag => [Readme][README], [Readme][README], [Testing file][links],
 
 </details>
 
@@ -76,6 +76,9 @@ title: References
 <details>
 <summary>Show Tasks</summary>
 
+* [ ] Tasks should link correctly to this file. => [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] in [[File with URL @ invalid characters.md]]
+* [ ] This is a task => [Testing file][links] in [[links-orphans-contexts-tags.md]] [Readme][README] in [[README.md]]
+* [ ] Also supports tasks in a bullet list => [Testing file][links] in [[links-orphans-contexts-tags.md]] [Readme][README] in [[README.md]]
 * (E) Task tracker - tasks completed per day => [Zettel Linter][tasks] in [[tasks.md]]
 * (Y) Export link as [a flowchart](https://mermaid-js.github.io/mermaid/#/flowchart) - see also Name: [Markdown Links](https://marketplace.visualstudio.com/items?itemName=tchayen.markdown-links) - this may be easier under indexer? => [Zettel Linter][tasks] in [[tasks.md]]
 * (F) Kanban view for Trello-imported notes, one md per board, with tables => [Zettel Linter][tasks] in [[tasks.md]]
@@ -143,22 +146,19 @@ title: References
 * (J) Option : cross-repo links? => [Zettel Linter][tasks] in [[tasks.md]]
 * (W) Option : Allow colour => [Zettel Linter][tasks] in [[tasks.md]]
 * (Y) Option : auto-update links to Github issues, Trello tasks etc. (ask for community extensions) => [Zettel Linter][tasks] in [[tasks.md]]
-* [ ] This is a task => [Readme][README] in [[README.md]] [Testing file][links] in [[links-orphans-contexts-tags.md]]
-* [ ] Also supports tasks in a bullet list => [Readme][README] in [[README.md]] [Testing file][links] in [[links-orphans-contexts-tags.md]]
-* [ ] Tasks should link correctly to this file. => [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] in [[File with URL @ invalid characters.md]]
 
 </details>
 
 ## References
 
-[vision]: vision.md (&quot;vision - &lpar;my frustrations and goals&rpar; - &amp; roadmap&quot;)
-[tasks]: tasks.md (Zettel Linter)
-[README]: README.md (Readme)
-[links]: links-orphans-contexts-tags.md (Testing file)
-[File with URL @ invalid characters]: File%20with%20URL%20@%20invalid%20characters.md (File with URL @ invalid characters [[00000000-dummy-file]])
-[CONTRIBUTING]: CONTRIBUTING.md (Contributing to the project)
-[CODE_OF_CONDUCT]: CODE_OF_CONDUCT.md (Contributor Covenant Code of Conduct)
-[00000001-another-file]: 00000001-another-file.md (00000001-another-file)
-[00000001]: 00000001-another-file.md (00000001-another-file)
 [00000000-dummy-file]: 00000000-dummy-file.md (00000000-dummy-file)
 [00000000]: 00000000-dummy-file.md (00000000-dummy-file)
+[00000001-another-file]: 00000001-another-file.md (00000001-another-file)
+[00000001]: 00000001-another-file.md (00000001-another-file)
+[CODE_OF_CONDUCT]: CODE_OF_CONDUCT.md (Contributor Covenant Code of Conduct)
+[CONTRIBUTING]: CONTRIBUTING.md (Contributing to the project)
+[File with URL @ invalid characters]: File%20with%20URL%20@%20invalid%20characters.md (File with URL @ invalid characters [[00000000-dummy-file]])
+[links]: links-orphans-contexts-tags.md (Testing file)
+[README]: README.md (Readme)
+[tasks]: tasks.md (Zettel Linter)
+[vision]: vision.md (&quot;vision - &lpar;my frustrations and goals&rpar; - &amp; roadmap&quot;)
