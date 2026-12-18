@@ -30,7 +30,7 @@
       <div class="content-grid">
         <article>
           <h2 id="quick-template">Quick template</h2>
-          <p>This template lists every indexed note and its numeric ID:</p>
+          <p>This template lists every indexed note and its ID:</p>
           <pre><code># Note index
 
 {{#notes}}
@@ -58,7 +58,7 @@
           <table class="option-table">
             <thead><tr><th>Property</th><th>Description</th></tr></thead>
             <tbody>
-              <tr><td><code>id</code></td><td>Numeric ID derived from the filename, when present.</td></tr>
+              <tr><td><code>id</code></td><td>Derived from the filename basename: take the part before the first dot, then the part before the first hyphen. The result can be non-numeric; for example, <code>reading-notes.md</code> yields <code>reading</code>.</td></tr>
               <tr><td><code>title</code></td><td>YAML <code>title</code>, first H1, or filename fallback.</td></tr>
               <tr><td><code>filename</code></td><td>Filename without its directory.</td></tr>
               <tr><td><code>urifilename</code></td><td>URL-encoded filename.</td></tr>
@@ -157,8 +157,8 @@ author: Alice
           <h2 id="extensions">Template extensions</h2>
 
           <h3 id="filter">Filter a collection</h3>
-          <p>Filter rendered collection entries with a JavaScript regular expression:</p>
-          <pre><code>{{?Tags/^#research/}}
+          <p>Filter each entry's rendered text with a JavaScript regular expression. This example matches the rendered text <code>* #research</code>:</p>
+          <pre><code>{{?Tags/#research/}}
 * {{key}}
 {{/?Tags}}</code></pre>
           <p>Use an empty filter to iterate the collection without filtering:</p>
@@ -167,15 +167,21 @@ author: Alice
 {{/?Contexts}}</code></pre>
 
           <h3 id="sort">Sort a collection</h3>
-          <p>Sort by the collection key, or by a property of each item:</p>
+          <p>Sort grouped entries by their key:</p>
           <pre><code>{{?Tasks?sort()//}}
 - {{key}}
-{{/?Tasks}}
-
-{{?Tasks?sort(title)//}}
-- {{key}} in {{#value}}{{title}}{{/value}}
 {{/?Tasks}}</code></pre>
-          <p>The built-in task sorting controls priority and due dates when <code>taskDisplay</code> is set to <code>by-priority</code>; template sorting can apply to key or item-property values.</p>
+
+          <p>Sort notes by a property of each note:</p>
+          <pre><code>{{?notes?sort(title)//}}
+- {{title}}
+{{/?notes}}</code></pre>
+
+          <p>For grouped entries, a sort argument uses the part of the key after the argument and a colon. For example, this sorts task keys by the text after <code>due:</code>:</p>
+          <pre><code>{{?Tasks?sort(due)//}}
+- {{key}}
+{{/?Tasks}}</code></pre>
+          <p>The built-in task sorting controls priority and due dates when <code>taskDisplay</code> is set to <code>by-priority</code>.</p>
 
           <h3 id="distinct">Remove duplicate entries</h3>
           <p>Use <code>?set()</code> or <code>?distinct()</code> to de-duplicate entries. A property argument removes duplicates by that property:</p>
