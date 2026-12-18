@@ -11,9 +11,11 @@ describe("zl-fix system test", () => {
     const inputDir = join(testDir, "inputs");
     const outputDir = join(testDir, "outputs/zl-fix");
 
-    const command = `npm run-script zl -- fix -v --move --rules trailing-newline inline-properties-to-frontmatter --property-filter "^inline$"` +
+    const command = `npm run-script zl -- fix -v --move` +
       ` --path "${inputDir}"` +
-      ` --output-dir "${outputDir}"`;
+      ` --output-dir "${outputDir}"` +
+      ` --rules trailing-newline inline-properties-to-frontmatter` +
+      ` --property-filter "^inline$"`;
       
     execSync(command, { cwd: packageDir });
   });

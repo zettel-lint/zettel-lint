@@ -9,9 +9,10 @@ describe("zl-fix id-to-wiki-links system test", () => {
     const packageDir = join(testDir, "../../../..");
     const inputDir = join(testDir, "id-to-wiki-links/inputs");
     const outputDir = join(testDir, "outputs/id-to-wiki-links");
-    const command = `npm run-script zl -- fix --rules id-to-wiki-links` +
+    const command = `npm run-script zl -- fix` +
       ` --path "${inputDir}"` +
-      ` --output-dir "${outputDir}"`;
+      ` --output-dir "${outputDir}"` +
+      ` --rules id-to-wiki-links`;
 
     rmSync(outputDir, { recursive: true, force: true });
     execSync(command, { cwd: packageDir });
