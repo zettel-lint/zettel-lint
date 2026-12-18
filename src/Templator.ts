@@ -22,7 +22,7 @@ export class Templator {
         const fileIds = new Set<string>();
         for (let i = 0; i < this.notes.length; i++) {
             const note = this.notes[i];
-            if (note.id) fileIds.add('[' + note.id + ']');
+            if (note.id) fileIds.add(`[${note.id}]`);
             if (note.id) fileIds.add(note.id);
             if (note.wikiname) fileIds.add(note.wikiname);
             if (note.filename) fileIds.add(note.filename.replace(/\.md$/, ""));
