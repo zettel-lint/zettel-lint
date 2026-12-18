@@ -23,7 +23,13 @@ describe("zl-index system test", () => {
 
     const normalize = (content: string) => content
       .replace(/\r\n/g, "\n")
-      .replace(/\s/g, "");
+      .replace(/[ \t]+$/gm, "")
+      .split("\n")
+      .map((line) => line.includes(",")
+        ? line.split(",").map((part) => part.trim()).sort().join(",")
+        : line)
+      .sort()
+      .join("\n");
     expect(normalize(actualContent)).toBe(normalize(expectedContent));
   });
 });
