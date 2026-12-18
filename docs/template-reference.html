@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Reference for zettel-lint Mustache template values, collectors, and extensions.">
+    <title>Template reference — zettel-lint</title>
+    <link rel="stylesheet" href="assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="index.html"><span class="brand-mark">[ ]</span> zettel-lint</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="examples.html">Examples</a>
+        <a href="template-reference.html" aria-current="page">Template reference</a>
+        <a href="commands/index.html">Commands</a>
+        <a href="https://github.com/zettel-lint/zettel-lint">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="site-main" id="main">
+      <header class="page-heading">
+        <p class="eyebrow">Mustache templates</p>
+        <h1>Template reference</h1>
+        <p>Custom templates receive note metadata, collected index values, and a few built-in render values. Pass a template to <code>index</code> with <code>--template-file</code>.</p>
+      </header>
+
+      <div class="content-grid">
+        <article>
+          <h2 id="quick-template">Quick template</h2>
+          <p>This template lists every indexed note and its ID:</p>
+          <pre><code># Note index
+
+{{#notes}}
+- [{{title}}]({{{fullpath}}}) — `{{id}}`
+{{/notes}}</code></pre>
+          <pre><code>zettel-lint index \
+  --path ./notes \
+  --template-file ./note-index.mustache \
+  --reference-file ./references.md</code></pre>
+
+          <h2 id="global-values">Global values</h2>
+          <table class="option-table">
+            <thead><tr><th>Value</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td><code>notes</code></td><td>Every Markdown file found by the indexer.</td></tr>
+              <tr><td><code>references</code></td><td>Notes that are referenced by at least one link.</td></tr>
+              <tr><td><code>Orphans</code> / <code>orphans</code></td><td>Links that do not match a note ID.</td></tr>
+              <tr><td><code>created</code></td><td>ISO 8601 render creation time.</td></tr>
+              <tr><td><code>modified</code></td><td>ISO 8601 render modification time.</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="note-properties">Note properties</h2>
+          <p>Each item in <code>notes</code> supports these fields:</p>
+          <table class="option-table">
+            <thead><tr><th>Property</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>Derived from the filename basename: take the part before the first dot, then the part before the first hyphen. The result can be non-numeric; for example, <code>reading-notes.md</code> yields <code>reading</code>.</td></tr>
+              <tr><td><code>title</code></td><td>YAML <code>title</code>, first H1, or filename fallback.</td></tr>
+              <tr><td><code>filename</code></td><td>Filename without its directory.</td></tr>
+              <tr><td><code>urifilename</code></td><td>URL-encoded filename.</td></tr>
+              <tr><td><code>wikiname</code></td><td>Filename with the final three characters removed.</td></tr>
+              <tr><td><code>fullpath</code></td><td>File path relative to the indexed root.</td></tr>
+              <tr><td><code>uripath</code></td><td><code>fullpath</code> with each path segment URL-encoded; <code>@</code> is preserved.</td></tr>
+              <tr><td><code>matchData</code></td><td>Raw arrays keyed by collector name, such as <code>Links</code> and <code>Tags</code>.</td></tr>
+            </tbody>
+          </table>
+          <p class="sample-label">Copyable note loop</p>
+          <pre><code>{{#notes}}
+- [{{title}}]({{{uripath}}})
+  - ID: {{id}}
+  - Filename: {{filename}}
+  - Wiki name: [[{{wikiname}}]]
+{{/notes}}</code></pre>
+
+          <h2 id="collectors">Collector collections</h2>
+          <p>Collector sections are grouped collections. Each section has a <code>key</code> and a <code>value</code> array of note objects.</p>
+
+          <h3 id="links">Links</h3>
+          <p>Collects numeric Zettelkasten IDs such as <code>[202612181137]</code> and wiki links such as <code>[[reading-notes]]</code>. Each value item includes <code>data</code> for outgoing links and <code>bag</code> for backlinks.</p>
+          <pre><code>## Links
+
+{{#Links}}
+### {{key}}
+{{#value}}
+- [{{title}}][{{id}}] in `{{filename}}`
+  - Outgoing: {{#data}}{{.}}{{/data}}
+  - Backlinks: {{#bag}}{{.}}, {{/bag}}
+{{/value}}
+{{/Links}}</code></pre>
+
+          <h3 id="orphans">Orphans</h3>
+          <p>Lists resolved-looking links that have no matching note ID. The <code>bag</code> contains the source note objects that refer to the missing ID.</p>
+          <pre><code>## Orphans
+
+{{#Orphans}}
+- {{key}}
+{{#value}}
+  - {{title}}: {{#bag}}{{id}} {{/bag}}
+{{/value}}
+{{/Orphans}}</code></pre>
+
+          <h3 id="contexts">Contexts</h3>
+          <p>Collects GTD-style <code>@context</code> references.</p>
+          <pre><code>## Contexts
+
+{{#Contexts}}
+- {{key}}
+{{#value}}
+  - [{{title}}][{{id}}]
+{{/value}}
+{{/Contexts}}</code></pre>
+          <p>Example source: <code>Read this before @office</code></p>
+
+          <h3 id="tags">Tags</h3>
+          <p>Collects inline <code>#tag</code> values and tags from YAML frontmatter. Frontmatter tags are prefixed with <code>#</code> in the collected result.</p>
+          <pre><code>## Tags
+
+{{#Tags}}
+- {{key}}
+{{#value}}
+  - [{{title}}][{{id}}]
+{{/value}}
+{{/Tags}}</code></pre>
+          <p>Example source: <code>#research #zettelkasten</code></p>
+
+          <h3 id="tasks">Tasks</h3>
+          <p>Collects Markdown checklists and todo.txt-style priorities. With <code>--task-display by-priority</code>, tasks are also available in priority order.</p>
+          <pre><code>## Tasks
+
+{{#Tasks}}
+- {{key}}
+{{#value}}
+  - [{{title}}][{{id}}] in `{{filename}}`
+{{/value}}
+{{/Tasks}}</code></pre>
+          <p>Examples: <code>[ ] Write the draft</code>, <code>(A) Review the draft</code>, or <code>Review +202612181137</code>.</p>
+
+          <h3 id="properties">Properties</h3>
+          <p><code>PropertyCollector</code> is available to the programmatic API and the frontmatter-fix workflow, but it is not included in the standard <code>index</code> collector list. Inline property syntax is <code>[author:: Alice]</code>; YAML frontmatter properties are also read by this collector.</p>
+          <pre><code>[author:: Alice]
+[status:: draft]
+
+---
+title: My note
+author: Alice
+---</code></pre>
+
+          <h2 id="reference-links">Reference link format</h2>
+          <p>Inside any note value, <code>title</code>, <code>id</code>, and <code>filename</code> can form a Markdown reference link:</p>
+          <pre><code>[{{title}}][{{id}}]
+[{{id}}]: {{{uripath}}} ({{title}})</code></pre>
+
+          <h2 id="extensions">Template extensions</h2>
+
+          <h3 id="filter">Filter a collection</h3>
+          <p>Filter each entry's rendered text with a JavaScript regular expression. This example matches the rendered text <code>* #research</code>:</p>
+          <pre><code>{{?Tags/#research/}}
+* {{key}}
+{{/?Tags}}</code></pre>
+          <p>Use an empty filter to iterate the collection without filtering:</p>
+          <pre><code>{{?Contexts//}}
+- {{key}}
+{{/?Contexts}}</code></pre>
+
+          <h3 id="sort">Sort a collection</h3>
+          <p>Sort grouped entries by their key:</p>
+          <pre><code>{{?Tasks?sort()//}}
+- {{key}}
+{{/?Tasks}}</code></pre>
+
+          <p>Sort notes by a property of each note:</p>
+          <pre><code>{{?notes?sort(title)//}}
+- {{title}}
+{{/?notes}}</code></pre>
+
+          <p>For grouped entries, a sort argument uses the part of the key after the argument and a colon. For example, this sorts task keys by the text after <code>due:</code>:</p>
+          <pre><code>{{?Tasks?sort(due)//}}
+- {{key}}
+{{/?Tasks}}</code></pre>
+          <p>The built-in task sorting controls priority and due dates when <code>taskDisplay</code> is set to <code>by-priority</code>.</p>
+
+          <h3 id="distinct">Remove duplicate entries</h3>
+          <p>Use <code>?set()</code> or <code>?distinct()</code> to de-duplicate entries. A property argument removes duplicates by that property:</p>
+          <pre><code>{{?Tags?set()//}}
+- {{key}}
+{{/?Tags}}
+
+{{?notes?set(title)//}}
+- {{title}}
+{{/?notes}}
+
+{{?Tags?distinct()//}}
+- {{key}}
+{{/?Tags}}</code></pre>
+
+          <h3 id="escaping">Escape Markdown parentheses</h3>
+          <p>The backtick form escapes Markdown parentheses in a value. Use it for titles or filenames that may contain parentheses:</p>
+          <pre><code>{{{`title}}}</code></pre>
+          <p>The escaped form turns <code>Meeting (draft)</code> into HTML entities for <code>(</code> and <code>)</code>, preventing them from changing Markdown link parsing.</p>
+
+          <h2 id="complete-example">Complete example</h2>
+          <pre><code>---
+created: {{created}}
+modified: {{modified}}
+title: References
+---
+
+# References
+
+## Tags
+
+{{#Tags}}
+- {{key}}
+{{#value}}
+  - [{{title}}][{{id}}]
+{{/value}}
+{{/Tags}}
+
+## Tasks
+
+{{?Tasks?sort()//}}
+- {{key}}
+{{/?Tasks}}
+
+## Notes
+
+{{#notes}}
+[{{id}}]: {{{uripath}}} ({{title}})
+{{/notes}}</code></pre>
+        </article>
+
+        <aside class="side-panel">
+          <h2>In this reference</h2>
+          <ul>
+            <li><a href="#quick-template">Quick template</a></li>
+            <li><a href="#global-values">Global values</a></li>
+            <li><a href="#note-properties">Note properties</a></li>
+            <li><a href="#collectors">Collector collections</a></li>
+            <li><a href="#extensions">Template extensions</a></li>
+            <li><a href="#complete-example">Complete example</a></li>
+          </ul>
+          <p>Examples: <a href="examples.html">Template examples</a></p>
+          <p>Source: <a href="https://github.com/zettel-lint/zettel-lint/blob/main/src/Templator.ts">Templator</a></p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p><a href="index.html">zettel-lint home</a></p>
+      <p><a href="commands/index.html">Index command guide</a> · <a href="examples.html">Examples</a></p>
+    </footer>
+  </body>
+</html>
