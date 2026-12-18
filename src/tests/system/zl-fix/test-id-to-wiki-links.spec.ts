@@ -1,26 +1,31 @@
-import { beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { execSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 describe("zl-fix id-to-wiki-links system test", () => {
+  let outputDir: string;
+
   beforeAll(() => {
     const testDir = __dirname;
     const packageDir = join(testDir, "../../../..");
     const inputDir = join(testDir, "id-to-wiki-links/inputs");
-    const outputDir = join(testDir, "outputs/id-to-wiki-links");
+    outputDir = mkdtempSync(join(testDir, ".tmp-id-to-wiki-links-output-"));
     const command = `npm run-script zl -- fix` +
       ` --path "${inputDir}"` +
       ` --output-dir "${outputDir}"` +
       ` --rules id-to-wiki-links`;
 
-    rmSync(outputDir, { recursive: true, force: true });
     execSync(command, { cwd: packageDir });
+  });
+
+  afterAll(() => {
+    rmSync(outputDir, { recursive: true, force: true });
   });
 
   test("converts resolvable IDs through the zl fix CLI", () => {
     const expected = readFileSync(join(__dirname, "id-to-wiki-links/expected/source.md"), "utf8");
-    const actual = readFileSync(join(__dirname, "outputs/id-to-wiki-links/source.md"), "utf8");
+    const actual = readFileSync(join(outputDir, "source.md"), "utf8");
     expect(actual).toBe(expected);
   });
 
@@ -38,7 +43,7 @@ describe("zl-fix id-to-wiki-links system test", () => {
       );
 
       const legacyOutput = readFileSync(join(legacyInputDir, "source.md"), "utf8");
-      const fixOutput = readFileSync(join(__dirname, "outputs/id-to-wiki-links/source.md"), "utf8");
+      const fixOutput = readFileSync(join(outputDir, "source.md"), "utf8");
       expect(fixOutput).toBe(legacyOutput);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
