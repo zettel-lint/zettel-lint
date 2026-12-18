@@ -50,11 +50,52 @@
             <li><code>frontmatter-template</code> — add a YAML frontmatter template to files that do not already have frontmatter.</li>
           </ul>
 
+          <h2 id="configuration">Configuration files</h2>
+          <p>Use <code>--config</code> to load fix settings from a JSON or YAML file. A configuration can select rules, set ignored paths and inline-property defaults, and apply rules only to matching files. Each rule can be a name or an object with a <code>name</code> and optional <code>include</code>, <code>exclude</code>, <code>propertyFilter</code>, and <code>move</code> settings.</p>
+          <p>For example, save this as <code>fix-config.yaml</code>:</p>
+          <pre><code>rules:
+  - name: trailing-newline
+    include:
+      - "notes/**/*.md"
+    exclude:
+      - "notes/drafts/**/*.md"
+  - name: inline-properties-to-frontmatter
+    propertyFilter:
+      - "^author$"
+    move: true
+ignoreDirs:
+  - "node_modules"
+propertyFilter:
+  - "^author$"</code></pre>
+          <p>Run it with:</p>
+          <pre><code>zettel-lint fix --path . --config ./fix-config.yaml</code></pre>
+          <p>The same settings in JSON (<code>fix-config.json</code>):</p>
+          <pre><code>{
+  "rules": [
+    {
+      "name": "trailing-newline",
+      "include": ["notes/**/*.md"],
+      "exclude": ["notes/drafts/**/*.md"]
+    },
+    {
+      "name": "inline-properties-to-frontmatter",
+      "propertyFilter": ["^author$"],
+      "move": true
+    }
+  ],
+  "ignoreDirs": ["node_modules"],
+  "propertyFilter": ["^author$"]
+}</code></pre>
+          <p>Rule <code>include</code> and <code>exclude</code> patterns match input paths relative to the CLI working directory, not the output directory. <code>*</code> matches within one path segment, <code>**</code> across directories, and <code>?</code> one non-separator character. Per-rule <code>move</code> and <code>propertyFilter</code> override the top-level defaults. Command-line options take precedence over configuration settings; in particular, <code>--rules</code> replaces configured rules, and <code>--move</code> takes precedence over per-rule <code>move</code>.</p>
+          <p>Configuration can also be read from standard input by passing <code>-</code> (or <code>stdin</code>) to <code>--config</code>:</p>
+          <pre><code>cat fix-config.yaml | zettel-lint fix --config -</code></pre>
+
           <h2 id="options">Options</h2>
           <table class="option-table">
             <thead><tr><th>Option</th><th>Description</th></tr></thead>
             <tbody>
               <tr><td><code>-p, --path &lt;path&gt;</code></td><td>Root directory to search. Default: <code>.</code>.</td></tr>
+              <tr><td><code>-c, --config &lt;path&gt;</code></td><td>JSON or YAML configuration file, or <code>-</code>/<code>stdin</code> to read configuration from standard input.</td></tr>
               <tr><td><code>-i, --ignore-dirs &lt;path...&gt;</code></td><td>Paths or patterns to exclude from the search.</td></tr>
               <tr><td><code>-o, --output-dir &lt;path&gt;</code></td><td>Directory for fixed files. Defaults to the input path, so files are updated in place.</td></tr>
               <tr><td><code>-r, --rules &lt;rule...&gt;</code></td><td>Rules to apply. Defaults to no rules.</td></tr>
@@ -73,6 +114,7 @@
           <ul>
             <li><a href="#quick-start">Quick start</a></li>
             <li><a href="#rules">Available rules</a></li>
+            <li><a href="#configuration">Configuration files</a></li>
             <li><a href="#options">Options</a></li>
             <li><a href="#aliases">Aliases</a></li>
           </ul>

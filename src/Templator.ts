@@ -21,7 +21,11 @@ export class Templator {
         // Performance optimization: Single-pass Set creation and note processing (~2x faster)
         const fileIds = new Set<string>();
         for (let i = 0; i < this.notes.length; i++) {
-            fileIds.add('[' + this.notes[i].id + ']');
+            const note = this.notes[i];
+            if (note.id) fileIds.add(`[${note.id}]`);
+            if (note.id) fileIds.add(note.id);
+            if (note.wikiname) fileIds.add(note.wikiname);
+            if (note.filename) fileIds.add(note.filename.replace(/\.md$/, ""));
         }
 
         const result = [];
@@ -32,10 +36,15 @@ export class Templator {
 
             let orphanRefs: string[] | undefined;
             for (let j = 0; j < refs.length; j++) {
-                const refId = refs[j];
-                if (!fileIds.has(refId)) {
+                let refId = refs[j];
+                if (refId.startsWith("[[") && refId.endsWith("]]")) {
+                    refId = refId.substring(2, refId.length - 2);
+                } else if (refId.startsWith("[") && refId.endsWith("]")) {
+                    refId = refId.substring(1, refId.length - 1);
+                }
+                if (!fileIds.has(refId) && !fileIds.has(refs[j])) {
                     if (!orphanRefs) orphanRefs = [];
-                    orphanRefs.push(refId);
+                    orphanRefs.push(refs[j]);
                 }
             }
 
@@ -119,6 +128,11 @@ export class Templator {
             markdown_escape() {
                 return function(text: string, render: any) {
                     return render(text).replace(/\(/g, "&lpar;").replace(/\)/g, "&rpar;");
+                }
+            },
+            markdown_label_escape() {
+                return function(text: string, render: any) {
+                    return render(text).replace(/[\\[\]]/g, "\\$&");
                 }
             },
             query_filter() {
