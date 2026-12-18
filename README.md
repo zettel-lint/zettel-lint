@@ -125,7 +125,7 @@ Options:
   * e.g. Use `author` to match `[author:: alice]` or `[authors:: alice, bob]`; use `^author$` if you only want to match the first.
 * `-m, --move` - Move inline properties to frontmatter instead of copying (default: false)
 
-Configuration rule `include` and `exclude` globs match input file paths relative to the CLI working directory, independently of `--output-dir` and ignored directories. For example, with `--path notes`, use `notes/*.md`. Globs match the full candidate path rather than implicitly matching a suffix, so use `**/file.*` to match `file.*` at any depth. `*` matches within one path segment, `**` matches across directories, and `?` matches one non-separator character. Per-rule `move` and `propertyFilter` override top-level configuration defaults; `--move` takes precedence over per-rule `move`.
+Configuration rule `include` and `exclude` globs match input file paths relative to the CLI working directory, independently of `--output-dir` and ignored directories. With `--path notes`, for example, `notes/*.md` can match `notes/archive/notes/file.md`: matching starts at every path-segment boundary, so a pattern can match a suffix of the candidate path. Use `**/file.*` to match `file.*` at any depth. `*` matches within one path segment, `**` matches across directories, and `?` matches one non-separator character. Per-rule `move` and `propertyFilter` override top-level configuration defaults; `--move` takes precedence over per-rule `move`.
 * `-v, --verbose` - Show additional output
 
 #### Existing Rules

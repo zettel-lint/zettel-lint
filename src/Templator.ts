@@ -130,6 +130,11 @@ export class Templator {
                     return render(text).replace(/\(/g, "&lpar;").replace(/\)/g, "&rpar;");
                 }
             },
+            markdown_label_escape() {
+                return function(text: string, render: any) {
+                    return render(text).replace(/[\\[\]]/g, "\\$&");
+                }
+            },
             query_filter() {
                 const view = this;
                 return function(text: string, render: any) {

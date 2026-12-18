@@ -23,7 +23,7 @@ title: References
 * [Testing file][links] = `links-orphans-contexts-tags.md`:
   * [00000001], [00000000],
   * No backlinks
-* [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] = `File with URL @ invalid characters.md`:
+* [File with URL @ invalid characters \[\[00000000-dummy-file\]\]][File with URL @ invalid characters] = `File with URL @ invalid characters.md`:
   * [[00000000-dummy-file]],
   * No backlinks
 * [Contributing to the project][CONTRIBUTING] = `CONTRIBUTING.md`:
@@ -145,7 +145,7 @@ title: References
 * (Y) Option : auto-update links to Github issues, Trello tasks etc. (ask for community extensions) => [Zettel Linter][tasks] in [[tasks.md]]
 * [ ] This is a task => [Readme][README] in [[README.md]] [Testing file][links] in [[links-orphans-contexts-tags.md]]
 * [ ] Also supports tasks in a bullet list => [Readme][README] in [[README.md]] [Testing file][links] in [[links-orphans-contexts-tags.md]]
-* [ ] Tasks should link correctly to this file. => [File with URL @ invalid characters [[00000000-dummy-file]]][File with URL @ invalid characters] in [[File with URL @ invalid characters.md]]
+* [ ] Tasks should link correctly to this file. => [File with URL @ invalid characters \[\[00000000-dummy-file\]\]][File with URL @ invalid characters] in [[File with URL @ invalid characters.md]]
 
 </details>
 

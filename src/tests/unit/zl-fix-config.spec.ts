@@ -209,6 +209,7 @@ move: false
     ["file.*", "fileXmd", false],
     ["file.*", "file.md/nested.md", false],
     ["notes/*.md", "notes/sub/file.md", false],
+    ["notes/*.md", "notes/archive/notes/file.md", true],
     ["notes/**.md", "notes/sub/file.md", true],
     ["notes/**/*.md", "notes/file.md", true],
     ["notes/**/*.md", "vault/notes/sub/deep/file.md", true],

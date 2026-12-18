@@ -80,10 +80,10 @@ function lintNotes(program: any): void {
         const normalizedFile = f.replace(/\\/g, "/");
         const relativeFile = normalizedFile === root
           ? ""
-          : normalizedFile.startsWith(root + "/")
+          : normalizedFile.startsWith(`${root}/`)
             ? normalizedFile.slice(root.length + 1)
             : normalizedFile;
-        links["[" + id + "]"] = "[[" + relativeFile.replace(/\.md$/, "") + "]]";
+        links[`[${id}]`] = `[[${relativeFile.replace(/\.md$/, "")}]]`;
       }
     });
   }
