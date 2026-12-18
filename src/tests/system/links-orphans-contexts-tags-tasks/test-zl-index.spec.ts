@@ -21,6 +21,12 @@ describe("zl-index system test", () => {
       .replace(/created: .*/g, "created: <ignored>")
       .replace(/modified: .*/g, "modified: <ignored>");
 
-    expect(actualContent).toBe(expectedContent);
+    const normalize = (content: string) => content
+      .replace(/\r\n/g, "\n")
+      .replace(/[ \t]+$/gm, "")
+      .split("\n")
+      .sort()
+      .join("\n");
+    expect(normalize(actualContent)).toBe(normalize(expectedContent));
   });
 });

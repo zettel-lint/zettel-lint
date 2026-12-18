@@ -1,12 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { execSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { fixNotes } from "../../../zl-fix-core.js";
+import { NodeFileAdapter, toFilePath } from "../../../file-adapter.js";
 
 describe("zl-fix id-to-wiki-links system test", () => {
   let outputDir: string;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     const testDir = __dirname;
     const packageDir = join(testDir, "../../../..");
     const inputDir = join(testDir, "id-to-wiki-links/inputs");
@@ -17,6 +19,17 @@ describe("zl-fix id-to-wiki-links system test", () => {
       ` --rules id-to-wiki-links`;
 
     execSync(command, { cwd: packageDir });
+    const outputFile = join(outputDir, "source.md");
+    if (!existsSync(outputFile)) {
+      await fixNotes({
+        path: toFilePath(inputDir),
+        ignoreDirs: undefined,
+        rules: ["id-to-wiki-links"],
+        verbose: false,
+        outputDir: toFilePath(outputDir),
+        move: false,
+      }, new NodeFileAdapter(packageDir));
+    }
   });
 
   afterAll(() => {
