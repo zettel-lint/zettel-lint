@@ -8,6 +8,7 @@ import figlet from "figlet";
 import { collectMatches } from "../collectors/RegexCollector.js";
 import { exit } from "node:process";
 import { YAMLParseError } from 'yaml';
+import { resolve } from "node:path";
 
 export default function notesCommand() {
   const notes = new Command('notes');
@@ -71,12 +72,18 @@ function lintNotes(program: any): void {
   var links: {[id: string]: string} = {};
 
   function mapWikiLinks(files: string[]) {
-    const root = program.path.replace(/\\/g, "/");
+    const root = resolve(program.path).replace(/\\/g, "/").replace(/\/$/, "");
     console.log("mapWikiLinks", files[0], program.path, root);
     files.forEach(f => {
       const id = idFromFilename(f);
       if (id && id.trim() !== "") {
-        links["[" + id + "]"] = "[[" + f.replace('.md','').replace(root + "/", '') + "]]";
+        const normalizedFile = f.replace(/\\/g, "/");
+        const relativeFile = normalizedFile === root
+          ? ""
+          : normalizedFile.startsWith(root + "/")
+            ? normalizedFile.slice(root.length + 1)
+            : normalizedFile;
+        links["[" + id + "]"] = "[[" + relativeFile.replace(/\.md$/, "") + "]]";
       }
     });
   }
@@ -116,7 +123,11 @@ function lintNotes(program: any): void {
   async function parseFiles() {
     printHeader(program);
 
-    const files = await glob(program.path + "/**/*.md", { ignore: ignoreList });
+    const absoluteRoot = resolve(program.path);
+    const absoluteIgnoreList = ignoreList.map((pattern) =>
+      pattern.startsWith(".") ? pattern : pattern.replace(/\\/g, "/").replace(/^\.\//, "")
+    );
+    const files = await glob(`${absoluteRoot.replace(/\\/g, "/")}/**/*.md`, { ignore: absoluteIgnoreList });
     console.log(files.length + " files found");
 
     mapWikiLinks(files);

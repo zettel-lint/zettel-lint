@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, test } from "vitest";
-import { execFileSync, execSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 describe("zl-fix id-to-wiki-links system test", () => {
@@ -27,14 +26,15 @@ describe("zl-fix id-to-wiki-links system test", () => {
   test("matches the legacy zl notes conversion for resolvable and unresolved links", () => {
     const packageDir = join(__dirname, "../../../..");
     const inputDir = join(__dirname, "id-to-wiki-links/inputs");
-    const tempDir = mkdtempSync(join(tmpdir(), "zl-id-to-wiki-links-"));
+    const tempDir = mkdtempSync(join(packageDir, ".tmp-id-to-wiki-links-"));
     const legacyInputDir = join(tempDir, "inputs");
 
     try {
       cpSync(inputDir, legacyInputDir, { recursive: true });
-      execFileSync("npm", [
-        "run-script", "zl", "--", "notes", "--wiki-links-from-id", "--path", legacyInputDir,
-      ], { cwd: packageDir, stdio: "pipe" });
+      execSync(
+        `npm run-script zl -- notes --wiki-links-from-id --path "${legacyInputDir}"`,
+        { cwd: packageDir, stdio: "pipe" },
+      );
 
       const legacyOutput = readFileSync(join(legacyInputDir, "source.md"), "utf8");
       const fixOutput = readFileSync(join(__dirname, "outputs/id-to-wiki-links/source.md"), "utf8");
