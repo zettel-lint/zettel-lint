@@ -276,6 +276,9 @@ describe('TrelloImport', () => {
         const attachments = ['image.png', 'image.png', longName, longName].map(fileName => createAttachmentInfo({ fileName }));
         const links = await importer.saveAttachments(folder, options, attachments);
         const files = await realFs.readdir(folder);
+        const attemptedPaths = vi.mocked(fs.writeFile).mock.calls.map(([file]: Parameters<typeof fs.writeFile>) => file);
+        expect(attemptedPaths).toHaveLength(6);
+        expect(new Set(attemptedPaths).size).toBe(6);
         expect(links).toHaveLength(4);
         expect(new Set(links).size).toBe(4);
         expect(files).toContain('image-2.png');

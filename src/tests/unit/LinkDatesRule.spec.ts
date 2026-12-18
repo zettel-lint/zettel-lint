@@ -94,6 +94,27 @@ describe("LinkDatesRule", () => {
 	});
 
 	test.each([
+		["<?date 2026-02-20?> 2026-05-15", "<?date 2026-02-20?> [[2026-05-15]]"],
+		["<!DOCTYPE 2026-02-20> 2026-05-15", "<!DOCTYPE 2026-02-20> [[2026-05-15]]"],
+		["2026-05-15 <!-- 2026-02-20", "[[2026-05-15]] <!-- 2026-02-20"],
+		["`<!--` 2026-05-15", "`<!--` [[2026-05-15]]"],
+		["~~~html\n<!--\n~~~\n2026-05-15", "~~~html\n<!--\n~~~\n[[2026-05-15]]"],
+		['<time title="`>` 2026-02-20">2026-05-15</time>', '<time title="`>` 2026-02-20">[[2026-05-15]]</time>'],
+	])("keeps markup and code exclusions separate in %s", (input: string, expected: string) => {
+		expect(rule.fix(input, "test.md")).toBe(expected);
+	});
+
+	test("leaves prose eligible after many unfinished markup openers", () => {
+		const input = "<? <time ".repeat(8_000);
+		expect(rule.fix(input + "2026-05-15", "test.md")).toBe(input + "[[2026-05-15]]");
+	});
+
+	test("does not link dates adjacent to Unicode letters or numbers", () => {
+		const embedded = "é2026-02-20 2026-02-20界 ٣2026-02-20 2026-02-20𝟠 𐐀2026-02-20 _2026-02-20";
+		expect(rule.fix(embedded + " (2026-05-15)", "test.md")).toBe(embedded + " ([[2026-05-15]])");
+	});
+
+	test.each([
 		"notes/2026-02-20", "2026-02-20/report", String.raw`notes\2026-02-20`,
 		String.raw`2026-02-20\report`, "2026-02-20.md", "report.2026-02-20",
 	])("preserves dates in paths and filenames: %s", (input: string) => {

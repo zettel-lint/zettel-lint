@@ -246,6 +246,7 @@ export default class TrelloImport implements BaseImporter {
 
   async saveAttachments(outputFolder: string, options: TrelloOptions, attachments: AttachmentInfo[]) : Promise<string[]> {
     var filenames: string[] = [];
+    const usedDestinations = new Set<string>();
 
     for await (var attachment of attachments) {
       // Validate attachment URL protocol to prevent malicious URI scheme injection (e.g., javascript:) and non-HTTP fetches
@@ -302,6 +303,8 @@ export default class TrelloImport implements BaseImporter {
         const buffer = Buffer.from(data);
         for (let attempt = 0; ; attempt++) {
           outputFilename = destination(attempt);
+          if (usedDestinations.has(outputFilename)) continue;
+          usedDestinations.add(outputFilename);
           try {
             await fs.writeFile(outputFilename, buffer, { flag: "wx" });
             break;

@@ -65,6 +65,7 @@ export class LinkDatesRule extends BaseRule {
 			opening = ticks.exec(content);
 		}
 
+		const codeExcluded = excluded.slice();
 		const brackets: number[] = [];
 		for (let i = 0; i < content.length; i++) {
 			if (excluded[i]) continue;
@@ -102,15 +103,10 @@ export class LinkDatesRule extends BaseRule {
 			protect(urlIndex, urlIndex + url[0].length);
 		}
 
-		// Protect markup (including quoted > characters), but keep element text eligible.
-		for (const markup of content.matchAll(
-			/<!--[\s\S]*?(?:-->|$)|<\/?[a-z][a-z\d:-]*(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>|<\?[\s\S]*?\?>|<![A-Z][^>]*>/gi,
-		)) {
-			protect(markup.index, markup.index + markup[0].length);
-		}
+		protectMarkup(content, codeExcluded, protect);
 
 		return content.replace(
-			/(?<![\[\/\\.])\b(\d{4}-\d{2}-\d{2})\b(?![\]\/\\]|\.[\p{L}\p{N}_])/gu,
+			/(?<![\p{L}\p{N}_\[\/\\.])(\d{4}-\d{2}-\d{2})(?![\p{L}\p{N}_\]\/\\]|\.[\p{L}\p{N}_])/gu,
 			(date, _capture, offset: number) => {
 				if (excluded[offset]) return date;
 				const [year, month, day] = date.split("-").map(Number);
@@ -134,5 +130,64 @@ export class LinkDatesRule extends BaseRule {
 					: date;
 			},
 		);
+	}
+}
+
+/** Protect markup delimiters and attributes while leaving element text eligible. */
+function protectMarkup(
+	content: string,
+	codeExcluded: Uint8Array,
+	protect: (start: number, end: number) => void,
+): void {
+	const tagStart = /<\/?[a-z][a-z\d:-]*(?=[\s/>])/iy;
+	const nextDelimiter = new Map<string, number>();
+	// Cache each delimiter search so repeated incomplete constructs never scan
+	// the same suffix for a closer again.
+	const findDelimiter = (delimiter: string, from: number): number => {
+		let index = nextDelimiter.get(delimiter) ?? -1;
+		if (index < from) {
+			index = content.indexOf(delimiter, from);
+			while (index !== -1 && codeExcluded[index]) {
+				index = content.indexOf(delimiter, index + 1);
+			}
+			if (index === -1) index = content.length;
+			nextDelimiter.set(delimiter, index);
+		}
+		return index;
+	};
+
+	let tag = -1;
+	for (let i = 0; i < content.length; i++) {
+		if (codeExcluded[i]) continue;
+		const character = content[i];
+		if (character === "<") {
+			// An unquoted '<' abandons an incomplete tag and can start new markup.
+			tag = -1;
+			const closer = content.startsWith("<!--", i) ? "-->"
+				: content[i + 1] === "?" ? "?>"
+				: content[i + 1] === "!" && /[a-z]/i.test(content[i + 2] ?? "") ? ">"
+				: undefined;
+			if (closer) {
+				const end = findDelimiter(closer, i + (closer === "-->" ? 4 : 2));
+				if (end < content.length || closer === "-->") {
+					const after = Math.min(end + closer.length, content.length);
+					protect(i, after);
+					i = after - 1;
+				}
+			} else {
+				tagStart.lastIndex = i;
+				if (tagStart.test(content)) {
+					tag = i;
+					i = tagStart.lastIndex - 1;
+				}
+			}
+		} else if (tag !== -1 && character === ">") {
+			protect(tag, i + 1);
+			tag = -1;
+		} else if (tag !== -1 && (character === '"' || character === "'")) {
+			const end = findDelimiter(character, i + 1);
+			if (end < content.length) i = end;
+			else tag = -1;
+		}
 	}
 }
