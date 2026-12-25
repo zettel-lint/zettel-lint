@@ -22,6 +22,7 @@ export interface ZlFixCommandOptions {
   verbose: boolean;
   outputDir?: string;
   move: boolean;
+  linkDatesAliasTemplate?: string;
 }
 
 function printHeader(program: ZlFixCommandOptions, knownRules: string[]): void {
@@ -35,6 +36,7 @@ function printHeader(program: ZlFixCommandOptions, knownRules: string[]): void {
     console.log("Known rules: " + knownRules);
     console.log("Property filter: " + JSON.stringify(program.propertyFilter ?? []));
     console.log("Move inline properties: " + program.move);
+    console.log("Link-dates alias template: " + (program.linkDatesAliasTemplate ?? ""));
   }
 }
 
@@ -43,7 +45,7 @@ async function runFixer(program: ZlFixCommandOptions): Promise<void> {
   const knownRules = [
     new TrailingNewlineRule().name,
     new InlinePropertiesToFrontmatter(program.move, []).name,
-    new LinkDatesRule().name,
+    new LinkDatesRule(program.linkDatesAliasTemplate).name,
   ];
   printHeader({ ...program, outputDir }, knownRules);
   for (const rule of new Set(program.rules ?? [])) {
@@ -82,6 +84,7 @@ export default function fixerCommand(): Command<[], ZlFixCommandOptions> {
     .option("-r, --rules <rule...>", "Rules to use", [])
     .option("-f, --property-filter <regex...>", "Regex patterns to filter which properties to move. Only applies to inline-properties-to-frontmatter rule.", [])
     .option("-m, --move", "Move inline properties to frontmatter instead of copying", false)
+    .option("--link-dates-alias-template <template>", "Mustache template for link-dates output")
     .option("-v, --verbose", "Additional output", false)
     .allowExcessArguments(true)
     .action(async (cmdObj) => await runFixer(cmdObj as ZlFixCommandOptions));

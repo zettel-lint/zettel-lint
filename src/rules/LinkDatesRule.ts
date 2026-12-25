@@ -1,8 +1,15 @@
 import { BaseRule } from "./BaseRule.js";
+import Mustache from "mustache";
 
 /** Links real standalone ISO dates in note text to daily notes. */
 export class LinkDatesRule extends BaseRule {
 	readonly name = "link-dates";
+	readonly aliasTemplate?: string;
+
+	constructor(aliasTemplate?: string) {
+		super();
+		this.aliasTemplate = aliasTemplate?.trim() || undefined;
+	}
 
 	fix(content: string, _filePath: string): string {
 		const excluded = new Uint8Array(content.length);
@@ -126,7 +133,16 @@ export class LinkDatesRule extends BaseRule {
 					31,
 				];
 				return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1]
-					? `[[${date}]]`
+					? this.aliasTemplate
+						? Mustache.render(this.aliasTemplate, {
+							date,
+							compactDate: date.replaceAll("-", ""),
+							year,
+							month: date.slice(5, 7),
+							day: date.slice(8, 10),
+							alias: `${date.replaceAll("-", "")}000000-Daily`,
+						})
+						: `[[${date}]]`
 					: date;
 			},
 		);

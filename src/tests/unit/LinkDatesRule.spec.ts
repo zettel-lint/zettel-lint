@@ -31,6 +31,20 @@ describe("LinkDatesRule", () => {
 		expect(once).toBe("Events on [[2026-02-20]] and [[2026-05-15]].");
 		expect(rule.fix(once, "test.md")).toBe(once);
 	});
+
+	test("renders a configurable Mustache alias template", () => {
+		const aliased = new LinkDatesRule("[[{{date}}|{{alias}}]]");
+		expect(aliased.fix("Meeting on 2026-01-15.", "test.md")).toBe(
+			"Meeting on [[2026-01-15|20260115000000-Daily]].",
+		);
+	});
+
+	test("renders compact-date aliases from template placeholders", () => {
+		const aliased = new LinkDatesRule("[[{{date}}|{{compactDate}}-Daily]]");
+		expect(aliased.fix("Meeting on 2026-01-15.", "test.md")).toBe(
+			"Meeting on [[2026-01-15|20260115-Daily]].",
+		);
+	});
 	test.each([
 		"[[meeting on 2026-02-20 notes]]",
 		"[meeting on 2026-02-20 notes]",

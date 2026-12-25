@@ -35,7 +35,7 @@ export async function fixNotes(
   const importedRules: BaseRule[] = [
     new TrailingNewlineRule(),
     new InlinePropertiesToFrontmatter(program.move, propertyRegex),
-    new LinkDatesRule(),
+    new LinkDatesRule(program.linkDatesAliasTemplate),
   ];
   const rulesByName = new Map(importedRules.map((rule) => [rule.name, rule]));
   const activeRules = [...new Set(program.rules)]

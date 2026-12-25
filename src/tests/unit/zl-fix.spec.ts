@@ -34,6 +34,18 @@ describe('fixerCommand', () => {
     expect(opts.opts().verbose).toBe(true);
   });
 
+  test('can parse link-dates alias template', () => {
+    const opts = fixerCommand().parse([
+      "node",
+      "zl",
+      "--rules",
+      "link-dates",
+      "--link-dates-alias-template",
+      "[[{{date}}|{{alias}}]]",
+    ]);
+    expect(opts.opts().linkDatesAliasTemplate).toBe("[[{{date}}|{{alias}}]]");
+  });
+
   test('can parse multiple options', () => {
     const opts = fixerCommand().parse(["node", "zl", "--path", ".", "--verbose", "--rules", "id-to-wiki-links", "normalize-frontmatter"]);
     expect(opts.opts().path).toBe(".");

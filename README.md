@@ -121,6 +121,7 @@ Options:
 * `-f, --property-filter <regex...>` - Regex patterns to filter which properties to copy or move to frontmatter. Only applies to inline-properties-to-frontmatter rule.
   * e.g. Use `author` to match `[author:: alice]` or `[authors:: alice, bob]` ; use `^author$` if you only want to match the first. 
 * `-m, --move` - Move inline properties to frontmatter instead of copying (default: false)
+* `--link-dates-alias-template <template>` - Use a Mustache template for `link-dates` output
 * `-v, --verbose` - Show additional output
 
 #### Existing Rules
@@ -129,6 +130,8 @@ Options:
 * `inline-properties-to-frontmatter` - Ensure YAML frontmatter is correctly formatted, with inline properties moved to frontmatter if specified
   * If `--move` is specified, inline properties will be moved to frontmatter instead of copied
   * This is useful for moving Obsidian dataview properties to YAML frontmatter
+* `link-dates` - Convert valid standalone ISO dates to daily-note wiki links
+  * Use `--link-dates-alias-template "[[{{date}}|{{alias}}]]"` to customize the generated link
 
 ## Programmatic API
 
