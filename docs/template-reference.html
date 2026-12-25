@@ -34,7 +34,7 @@
           <pre><code># Note index
 
 {{#notes}}
-- [{{title}}]({{{fullpath}}}) — `{{id}}`
+- [{{title}}]({{{uripath}}}) — `{{id}}`
 {{/notes}}</code></pre>
           <pre><code>zettel-lint index \
   --path ./notes \
@@ -141,13 +141,13 @@
 
           <h3 id="properties">Properties</h3>
           <p><code>PropertyCollector</code> is available to the programmatic API and the frontmatter-fix workflow, but it is not included in the standard <code>index</code> collector list. Inline property syntax is <code>[author:: Alice]</code>; YAML frontmatter properties are also read by this collector.</p>
-          <pre><code>[author:: Alice]
-[status:: draft]
-
----
+          <pre><code>---
 title: My note
 author: Alice
----</code></pre>
+---
+
+[author:: Alice]
+[status:: draft]</code></pre>
 
           <h2 id="reference-links">Reference link format</h2>
           <p>Inside any note value, <code>title</code>, <code>id</code>, and <code>filename</code> can form a Markdown reference link:</p>
