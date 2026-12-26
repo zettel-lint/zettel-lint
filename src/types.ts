@@ -2,8 +2,10 @@ export class fileWikiLinks {
   id: string | undefined;
   title: string | undefined;
   filename: string | undefined;
+  urifilename: string | undefined;
   wikiname: string | undefined;
   fullpath: string | undefined;
+  uripath: string | undefined;
   matchData: { [collector: string]: string[]; } = {};
 }
 
@@ -11,7 +13,9 @@ export class formatData {
   id: string | undefined;
   title: string | undefined;
   filename: string | undefined;
+  urifilename: string | undefined;
   fullpath: string | undefined;
+  uripath: string | undefined;
   name: string | undefined;
   data: string[] = [];
   // biome-ignore lint/suspicious/noExplicitAny: bag contains arbitrary note objects

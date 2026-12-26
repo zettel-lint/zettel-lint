@@ -157,7 +157,7 @@ Use `zl fix --rules id-to-wiki-links` instead of `zl notes --wiki-links-from-id`
 
 ## Templating (for the `index` and `import` options)
 
-Some features accept a mustache based template to generate their output. See [references.md.mustache](src/references.md.mustache) for an example.
+Some features accept a mustache based template to generate their output. See [the template reference](https://zettel-lint.github.io/zettel-lint/template-reference.html) and [references.md.mustache](src/references.md.mustache) for examples.
 
 For the indexer, there is a `{{#notes}}` collection with all notes, as well as a collection named after each collector.
 
@@ -172,8 +172,11 @@ Each collector looks for specific features:
 Each note has the following properties:
 
 * `id` - the unique internal id (usually the timestamp from the filename)
-* `filename`
+* `filename` - the file name without directory path
+* `urifilename` - URL-encoded `filename` (`encodeURIComponent`), safe for links when filenames contain spaces or special characters (such as `@`)
 * `wikiname` - filename without the last 3 characters, which turns a `.md` file into its wiki reference.
+* `fullpath` - path to the file relative to the indexed root
+* `uripath` - `fullpath` URL-encoded one segment at a time, preserving `/` and `@`, for Markdown reference link targets
 * `title` - taken from YAML top matter, the first `# H1 header` or the filename, in that order
 * `data` - the collection of matches by this collector in this file
 
