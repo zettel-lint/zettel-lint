@@ -159,6 +159,6 @@ title: References
 [CONTRIBUTING]: CONTRIBUTING.md (Contributing to the project)
 [CODE_OF_CONDUCT]: CODE_OF_CONDUCT.md (Contributor Covenant Code of Conduct)
 [00000001-another-file]: 00000001-another-file.md (00000001-another-file)
-[[00000001-another-file]]: 00000001-another-file.md (00000001-another-file)
+[00000001]: 00000001-another-file.md (00000001-another-file)
 [00000000-dummy-file]: 00000000-dummy-file.md (00000000-dummy-file)
-[[00000000-dummy-file]]: 00000000-dummy-file.md (00000000-dummy-file)
+[00000000]: 00000000-dummy-file.md (00000000-dummy-file)
