@@ -6,6 +6,8 @@ import fixerCommand, { fixNotes } from "../../cli/zl-fix";
 import { NodeFileAdapter, toFilePath } from "../../file-adapter";
 import { FixConfigurationError } from "../../zl-fix-core";
 
+const fresh = () => fixerCommand().action(() => {});
+
 // NOTE: Testing library/framework: Vitest
 
 // --- Tests aligned with PR diff focus ---
@@ -15,7 +17,7 @@ describe("fixerCommand", () => {
 	});
 
 	test("can parse ignoreDirs", () => {
-		const opts = fixerCommand().parse([
+		const opts = fresh().parse([
 			"node",
 			"zl",
 			"--path",
@@ -32,7 +34,7 @@ describe("fixerCommand", () => {
 	});
 
 	test("can parse rules", () => {
-		const opts = fixerCommand().parse([
+		const opts = fresh().parse([
 			"node",
 			"zl",
 			"--path",
@@ -53,14 +55,14 @@ describe("fixerCommand", () => {
 
 	test("can parse path", () => {
 		expect(
-			fixerCommand()
+			fresh()
 				.parse(["node", "zl", "--ignore-dirs", "node_modules", "--path", "."])
 				.opts().path,
 		).toBe(".");
 	});
 
 	test("can parse verbose option", () => {
-		const opts = fixerCommand().parse([
+		const opts = fresh().parse([
 			"node",
 			"zl",
 			"--verbose",
@@ -71,7 +73,7 @@ describe("fixerCommand", () => {
 	});
 
 	test("can parse multiple options", () => {
-		const opts = fixerCommand().parse([
+		const opts = fresh().parse([
 			"node",
 			"zl",
 			"--path",
@@ -164,8 +166,6 @@ describe("path handling", () => {
 });
 
 // --- Extended comprehensive tests (robust to unknown implementation details) ---
-const fresh = () => fixerCommand();
-
 describe("fixerCommand (extended)", () => {
 	test("help text mentions key options if helpInformation is available", () => {
 		const cmd = fresh() as any;
