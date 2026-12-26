@@ -157,7 +157,7 @@ Use `zl fix --rules id-to-wiki-links` instead of `zl notes --wiki-links-from-id`
 
 ## Templating (for the `index` and `import` options)
 
-Some features accept a mustache based template to generate their output. See [references.md.mustache](src/references.md.mustache) for an example.
+Some features accept a mustache based template to generate their output. See [the template reference](https://zettel-lint.github.io/zettel-lint/template-reference.html) and [references.md.mustache](src/references.md.mustache) for examples.
 
 For the indexer, there is a `{{#notes}}` collection with all notes, as well as a collection named after each collector.
 
