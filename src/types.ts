@@ -20,6 +20,18 @@ export class formatData {
   data: string[] = [];
   // biome-ignore lint/suspicious/noExplicitAny: bag contains arbitrary note objects
   bag: any[] = [];
+  backlinks?: fileWikiLinks[];
+}
+
+/**
+ * Removes at most one leading `[` and one trailing `]` from a link token,
+ * preserving any interior brackets.
+ */
+export function stripOuterBrackets(rawTag: string): string {
+  // Performance optimization: O(1) string slicing without string replace/regex overhead
+  const start = rawTag.startsWith("[") ? 1 : 0;
+  const end = rawTag.endsWith("]") ? rawTag.length - 1 : rawTag.length;
+  return start < end ? rawTag.substring(start, end) : "";
 }
 
 /**
@@ -54,11 +66,7 @@ export function collectBacklinks(references: Iterable<formatData>) {
     if (tags) {
       const targetId = ref.id ?? ref.filename ?? "";
       for (let j = 0; j < tags.length; j++) {
-        const rawTag = tags[j];
-        // Performance optimization: O(1) string slicing without string replace/regex overhead
-        const start = rawTag.startsWith("[") ? 1 : 0;
-        const end = rawTag.endsWith("]") ? rawTag.length - 1 : rawTag.length;
-        const tag = start < end ? rawTag.substring(start, end) : (start === 0 && end === rawTag.length ? rawTag : "");
+        const tag = stripOuterBrackets(tags[j]);
         let list = tagList.get(tag);
         if (!list) {
           list = [];

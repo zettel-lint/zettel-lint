@@ -1,4 +1,4 @@
-import { formatData, invertDictionary, formatLink, fileWikiLinks, collectBacklinks } from "../types.js";
+import { formatData, invertDictionary, formatLink, fileWikiLinks, collectBacklinks, stripOuterBrackets } from "../types.js";
 import { RegexCollector } from "./RegexCollector.js";
 
 export class WikiCollector extends RegexCollector {
@@ -6,29 +6,42 @@ export class WikiCollector extends RegexCollector {
     const result = new Map<string, formatData[]>();
     if (!files) return result;
 
+    // Keep retained source notes aligned with result entries in Map order.
+    const sourceNotes = new Map<string, fileWikiLinks>();
+
     // Performance optimization: Avoid intermediate filter/map array allocations and
     // redundant single-file collectBacklinks passes during extractAll indexing.
     for (let i = 0; i < files.length; i++) {
       const ref = files[i];
       if (ref.id !== undefined) {
         const baseData = super.extractData(ref);
-        const dataItem: formatData = { ...baseData, bag: [] };
+        const dataItem: formatData = { ...baseData, bag: [], backlinks: [] };
         result.set(ref.id, [dataItem]);
+        sourceNotes.set(ref.id, ref);
       }
     }
 
-    // Each result entry holds one item; collect backlinks in Map order.
-    const bag = collectBacklinks(Array.from(result.values(), ([item]) => item));
+    // Each result entry holds one item; populate bag (IDs, preserving duplicates)
+    // and backlinks (deduplicated source note objects) in Map order.
+    for (const [sourceId, sourceEntry] of result) {
+      const sourceItem = sourceEntry[0];
+      const tags = sourceItem.data;
+      if (!tags || tags.length === 0) continue;
 
-    // Performance optimization: Replace nested .forEach closures with indexed loops
-    // and hoist Map lookups outside inner loops.
-    for (const [k, v] of bag) {
-      const targetItems = result.get(k);
-      if (targetItems) {
+      const bagId = sourceItem.id ?? sourceItem.filename ?? "";
+      const sourceNote = sourceNotes.get(sourceId);
+      for (let j = 0; j < tags.length; j++) {
+        const targetKey = stripOuterBrackets(tags[j]);
+        const targetItems = result.get(targetKey);
+        if (!targetItems) continue;
+
         for (let i = 0; i < targetItems.length; i++) {
           const data = targetItems[i];
-          for (let j = 0; j < v.length; j++) {
-            data.bag.push(v[j]);
+          data.bag.push(bagId);
+          // Because each retained source note is visited once, checking the last entry
+          // deduplicates repeated links from the same source in O(1) time without Set allocations.
+          if (sourceNote && data.backlinks && data.backlinks[data.backlinks.length - 1] !== sourceNote) {
+            data.backlinks.push(sourceNote);
           }
         }
       }
@@ -38,8 +51,9 @@ export class WikiCollector extends RegexCollector {
   }
 
   public extractData(ref: fileWikiLinks): formatData {
-    var data = super.extractData(ref);
-    return {...data, bag: collectBacklinks([data]).get(ref.filename ?? "") ?? []}
+    const data = super.extractData(ref);
+    const bag = collectBacklinks([data]).get(ref.filename ?? "") ?? [];
+    return { ...data, bag, backlinks: bag.length > 0 ? [ref] : [] };
   }
   protected format(references: formatData[]): string {
     const backList: { [target: string]: string[]; } = invertDictionary(references);

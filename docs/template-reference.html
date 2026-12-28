@@ -80,7 +80,7 @@
           <p>Collector sections are grouped collections. Each section has a <code>key</code> and a <code>value</code> array of note objects.</p>
 
           <h3 id="links">Links</h3>
-          <p>Collects numeric Zettelkasten IDs such as <code>[202612181137]</code> and wiki links such as <code>[[reading-notes]]</code>. Each value item includes <code>data</code> for outgoing links and <code>bag</code> for backlinks.</p>
+          <p>Collects numeric Zettelkasten IDs such as <code>[202612181137]</code> and wiki links such as <code>[[reading-notes]]</code>. Each value item includes <code>data</code> for outgoing links, <code>bag</code> for backlink IDs, and <code>backlinks</code> for deduplicated source note objects with full note metadata (such as <code>id</code>, <code>title</code>, <code>filename</code>, <code>fullpath</code>, and <code>uripath</code>).</p>
           <pre><code>## Links
 
 {{#Links}}
@@ -88,7 +88,8 @@
 {{#value}}
 - [{{title}}][{{id}}] in `{{filename}}`
   - Outgoing: {{#data}}{{.}}{{/data}}
-  - Backlinks: {{#bag}}{{.}}, {{/bag}}
+  - Backlink IDs: {{#bag}}{{.}}, {{/bag}}
+  - Backlinks: {{#backlinks}}[{{{`title}}}]({{{uripath}}}), {{/backlinks}}{{^backlinks}}No backlinks{{/backlinks}}
 {{/value}}
 {{/Links}}</code></pre>
 

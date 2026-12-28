@@ -1713,3 +1713,92 @@ title: References
       expect(resultValueOf).toBe("[n1][n2]");
     });
   });
+
+  describe('Templator WikiCollector backlinks metadata rendering', () => {
+    test('renders inline Markdown links from backlinks without a References section', () => {
+      const notes = [
+        {
+          id: '20260101',
+          wikiname: '20260101-target',
+          filename: '20260101-target.md',
+          urifilename: '20260101-target.md',
+          title: 'Target (Main)',
+          fullpath: 'notes/20260101-target.md',
+          uripath: 'notes/20260101-target.md',
+          matchData: { Links: [] },
+        },
+        {
+          id: '20260102',
+          wikiname: '20260102-source note',
+          filename: '20260102-source note.md',
+          urifilename: '20260102-source%20note.md',
+          title: 'Source (First)',
+          fullpath: 'notes/20260102-source note.md',
+          uripath: 'notes/20260102-source%20note.md',
+          matchData: { Links: ['[20260101]', '[20260101]'] },
+        },
+        {
+          id: '20260103',
+          wikiname: '20260103-second',
+          filename: '20260103-second.md',
+          urifilename: '20260103-second.md',
+          title: 'Second Source',
+          fullpath: 'sub/20260103-second.md',
+          uripath: 'sub/20260103-second.md',
+          matchData: { Links: ['[20260101]'] },
+        },
+      ];
+      const sut = new Templator(notes, [new WikiCollector()]);
+      const template = [
+        '{{#Links}}{{#value}}',
+        '- [{{{`title}}}]({{{fullpath}}}):',
+        '  - {{#backlinks}}[{{{`title}}}]({{{fullpath}}}), {{/backlinks}}{{^backlinks}}No backlinks{{/backlinks}}',
+        '{{/value}}{{/Links}}',
+      ].join('\n');
+
+      const rendered = sut.render(template);
+      expect(rendered).toBe([
+        '- [Target &lpar;Main&rpar;](notes/20260101-target.md):',
+        '  - [Source &lpar;First&rpar;](notes/20260102-source note.md), [Second Source](sub/20260103-second.md), ',
+        '- [Source &lpar;First&rpar;](notes/20260102-source note.md):',
+        '  - No backlinks',
+        '- [Second Source](sub/20260103-second.md):',
+        '  - No backlinks',
+        '',
+      ].join('\n'));
+    });
+
+    test('exposes uripath, urifilename, filename, wikiname, and id on backlinks while keeping bag intact', () => {
+      const notes = [
+        {
+          id: 'target',
+          wikiname: 'target',
+          filename: 'target.md',
+          urifilename: 'target.md',
+          title: 'Target',
+          fullpath: 'target.md',
+          uripath: 'target.md',
+          matchData: { Links: [] },
+        },
+        {
+          id: 'src',
+          wikiname: 'src note',
+          filename: 'src note.md',
+          urifilename: 'src%20note.md',
+          title: 'Source Note',
+          fullpath: 'dir @ work/src note.md',
+          uripath: 'dir%20@%20work/src%20note.md',
+          matchData: { Links: ['[target]', '[target]'] },
+        },
+      ];
+      const sut = new Templator(notes, [new WikiCollector()]);
+      const rendered = sut.render(
+        '{{#Links}}{{#value}}{{id}}|bag={{#bag}}[{{.}}]{{/bag}}|backlinks={{#backlinks}}{{id}}:{{filename}}:{{urifilename}}:{{wikiname}}:{{{uripath}}}{{/backlinks}};{{/value}}{{/Links}}'
+      );
+
+      expect(rendered).toBe(
+        'target|bag=[src][src]|backlinks=src:src note.md:src%20note.md:src note:dir%20@%20work/src%20note.md;' +
+        'src|bag=|backlinks=;'
+      );
+    });
+  });

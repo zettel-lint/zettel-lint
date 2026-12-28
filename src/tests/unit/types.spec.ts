@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { formatData, invertDictionary } from "../../types.js";
+import { collectBacklinks, formatData, invertDictionary, stripOuterBrackets } from "../../types.js";
+
+describe("stripOuterBrackets", () => {
+	it("removes at most one leading [ and one trailing ] while preserving interior brackets", () => {
+		expect(stripOuterBrackets("[20230101]")).toBe("20230101");
+		expect(stripOuterBrackets("[[wiki-link]]")).toBe("[wiki-link]");
+		expect(stripOuterBrackets("20230101")).toBe("20230101");
+		expect(stripOuterBrackets("[unclosed")).toBe("unclosed");
+		expect(stripOuterBrackets("unopened]")).toBe("unopened");
+		expect(stripOuterBrackets("[]")).toBe("");
+		expect(stripOuterBrackets("[")).toBe("");
+		expect(stripOuterBrackets("]")).toBe("");
+		expect(stripOuterBrackets("")).toBe("");
+	});
+});
+
+describe("collectBacklinks", () => {
+	it("groups source IDs with fallbacks while preserving order and duplicates", () => {
+		const ref1 = new formatData();
+		ref1.id = "20230101";
+		ref1.data = ["[target]", "[target]", "[[wiki]]"];
+
+		const ref2 = new formatData();
+		ref2.filename = "fallback.md";
+		ref2.data = ["[target]"];
+
+		const ref3 = new formatData();
+		ref3.data = ["[target]"];
+
+		const result = collectBacklinks([ref1, ref2, ref3]);
+		expect(result.get("target")).toEqual(["20230101", "20230101", "fallback.md", ""]);
+		expect(result.get("[wiki]")).toEqual(["20230101"]);
+	});
+});
 
 describe("invertDictionary security and prototype pollution resilience", () => {
 	it("handles inherited Object.prototype property names without throwing", () => {
