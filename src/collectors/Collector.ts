@@ -9,10 +9,10 @@ export abstract class Collector {
   abstract readonly dataName: string;
   protected yaml: any;
   protected programArgs: any;
-  public collector(filename: string, content: string, program: any): string[] {
+  public collector(filename: string, content: string, program: any, contentAlreadyStripped: boolean = false): string[] {
     this.programArgs = program;
     if (this.shouldCollect(filename)) {
-      const ignoreQuoted = program?.ignoreQuoted !== false;
+      const ignoreQuoted = !contentAlreadyStripped && program?.ignoreQuoted !== false;
       const processedContent = ignoreQuoted ? this.stripQuoted(content) : content;
       return this.collect(processedContent);
     }
@@ -27,7 +27,7 @@ export abstract class Collector {
    * 3. Blockquotes (lines starting with >)
    * 4. Double-quoted strings ("...") and single-quoted strings ('...')
    */
-  protected stripQuoted(content: string): string {
+  public static stripQuoted(content: string): string {
     if (!content) {
       return content;
     }
@@ -64,12 +64,16 @@ export abstract class Collector {
     const frontmatterMatch = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/;
     const frontmatter = frontmatterMatch.exec(content);
     const body = frontmatter ? content.slice(frontmatter[0].length) : content;
-    const strippedBody = this.stripQuotedBody(body, mask, hasFence, hasBacktick, hasBlockquote, hasDoubleQuote, hasSingleQuote);
+    const strippedBody = Collector.stripQuotedBody(body, mask, hasFence, hasBacktick, hasBlockquote, hasDoubleQuote, hasSingleQuote);
 
     return frontmatter ? frontmatter[0] + strippedBody : strippedBody;
   }
 
-  private stripQuotedBody(
+  protected stripQuoted(content: string): string {
+    return Collector.stripQuoted(content);
+  }
+
+  private static stripQuotedBody(
     content: string,
     mask: (quoted: string) => string,
     hasFence: boolean,
@@ -78,9 +82,9 @@ export abstract class Collector {
     hasDoubleQuote: boolean,
     hasSingleQuote: boolean,
   ): string {
-    let stripped = hasFence ? this.stripFencedCodeBlocks(content, mask) : content;
+    let stripped = hasFence ? Collector.stripFencedCodeBlocks(content, mask) : content;
     if (hasBacktick) {
-      stripped = this.stripInlineCodeSpans(stripped, mask);
+      stripped = Collector.stripInlineCodeSpans(stripped, mask);
     }
     if (hasBlockquote) {
       stripped = stripped.replace(/^[ \t]*>.*$/gm, mask);
@@ -94,12 +98,12 @@ export abstract class Collector {
     return stripped;
   }
 
-  private stripFencedCodeBlocks(content: string, mask: (quoted: string) => string): string {
+  private static stripFencedCodeBlocks(content: string, mask: (quoted: string) => string): string {
     let result = "";
     let index = 0;
 
     while (index < content.length) {
-      const fenceStart = this.findFenceStart(content, index);
+      const fenceStart = Collector.findFenceStart(content, index);
       if (!fenceStart) {
         result += content.slice(index);
         break;
@@ -132,7 +136,7 @@ export abstract class Collector {
     return result;
   }
 
-  private stripInlineCodeSpans(content: string, mask: (quoted: string) => string): string {
+  private static stripInlineCodeSpans(content: string, mask: (quoted: string) => string): string {
     let result = "";
     let index = 0;
 
@@ -144,12 +148,12 @@ export abstract class Collector {
       }
 
       result += content.slice(index, codeStart);
-      const openerLength = this.countRepeated(content, codeStart, "`");
+      const openerLength = Collector.countRepeated(content, codeStart, "`");
       let closeIndex = -1;
 
       for (let i = codeStart + openerLength; i < content.length; i++) {
         if (content.charCodeAt(i) === 96) { // `
-          const closerLength = this.countRepeated(content, i, "`");
+          const closerLength = Collector.countRepeated(content, i, "`");
           if (closerLength >= openerLength) {
             closeIndex = i + closerLength;
             break;
@@ -171,7 +175,7 @@ export abstract class Collector {
     return result;
   }
 
-  private findFenceStart(content: string, fromIndex: number): { start: number; end: number; fence: string } | undefined {
+  private static findFenceStart(content: string, fromIndex: number): { start: number; end: number; fence: string } | undefined {
     let index = fromIndex;
     while (index < content.length) {
       const newlineIndex = content.indexOf("\n", index);
@@ -186,7 +190,7 @@ export abstract class Collector {
     return undefined;
   }
 
-  private countRepeated(content: string, index: number, needle: string): number {
+  private static countRepeated(content: string, index: number, needle: string): number {
     let count = 0;
     while (index + count < content.length && content[index + count] === needle) {
       count++;
