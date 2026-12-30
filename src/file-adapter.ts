@@ -23,7 +23,6 @@ class UnresolvedSymlinkError extends Error {
 
 export class NodeFileAdapter implements FileAdapter {
   private readonly root: string;
-  private realRootPromise?: Promise<string>;
 
   constructor(root: string = process.cwd()) {
     this.root = path.resolve(root);
@@ -72,6 +71,9 @@ export class NodeFileAdapter implements FileAdapter {
       candidatePaths = Array.from(included);
     }
 
+    if (candidatePaths.length === 0) return [];
+    const realRoot = await fs.realpath(this.root);
+
     // Bound concurrent containment and file checks while preserving discovery order.
     const fileConcurrency = 16;
     const files: FilePath[] = [];
@@ -81,7 +83,7 @@ export class NodeFileAdapter implements FileAdapter {
           const relativePath = toFilePath(filepath);
           let absolutePath: string;
           try {
-            absolutePath = await this.resolveContained(relativePath);
+            absolutePath = await this.resolveContainedPath(this.absolutePath(relativePath), realRoot);
           } catch (error) {
             if (error instanceof UnresolvedSymlinkError) {
               return null;
@@ -105,24 +107,28 @@ export class NodeFileAdapter implements FileAdapter {
   }
 
   async readFile(filepath: FilePath): Promise<string> {
-    return await fs.readFile(await this.resolveContained(filepath), "utf8");
+    const absolutePath = this.absolutePath(filepath);
+    const realRoot = await fs.realpath(this.root);
+    return await fs.readFile(await this.resolveContainedPath(absolutePath, realRoot), "utf8");
   }
 
   async writeFile(filepath: FilePath, content: string): Promise<void> {
     const absolutePath = this.absolutePath(filepath);
     const parent = path.dirname(absolutePath);
-    await this.resolveContainedPath(parent, true);
+    const realRoot = await fs.realpath(this.root);
+    await this.resolveContainedPath(parent, realRoot, true);
     await fs.mkdir(parent, { recursive: true });
-    await this.resolveContainedPath(parent);
-    await this.resolveContainedPath(absolutePath, true);
+    await this.resolveContainedPath(parent, realRoot);
+    await this.resolveContainedPath(absolutePath, realRoot, true);
     await fs.writeFile(absolutePath, content, "utf8");
   }
 
   async mkdir(dirpath: FilePath): Promise<void> {
     const absolutePath = this.absolutePath(dirpath);
-    await this.resolveContainedPath(absolutePath, true);
+    const realRoot = await fs.realpath(this.root);
+    await this.resolveContainedPath(absolutePath, realRoot, true);
     await fs.mkdir(absolutePath, { recursive: true });
-    await this.resolveContainedPath(absolutePath);
+    await this.resolveContainedPath(absolutePath, realRoot);
   }
 
   private absolutePath(filepath: FilePath): string {
@@ -134,22 +140,7 @@ export class NodeFileAdapter implements FileAdapter {
     return absolutePath;
   }
 
-  private async resolveContained(filepath: FilePath): Promise<string> {
-    return await this.resolveContainedPath(this.absolutePath(filepath));
-  }
-
-  private getRealRoot(): Promise<string> {
-    if (!this.realRootPromise) {
-      this.realRootPromise = fs.realpath(this.root).catch((error) => {
-        this.realRootPromise = undefined;
-        throw error;
-      });
-    }
-    return this.realRootPromise;
-  }
-
-  private async resolveContainedPath(target: string, allowMissing = false): Promise<string> {
-    const realRoot = await this.getRealRoot();
+  private async resolveContainedPath(target: string, realRoot: string, allowMissing = false): Promise<string> {
     let current = target;
     while (true) {
       try {

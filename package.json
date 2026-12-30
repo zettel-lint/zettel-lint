@@ -22,7 +22,7 @@
     "start": "nodemon --watch 'src/**/*.ts' --exec tsx src/cli/zl.ts",
     "create": "npm run build && npm run test",
     "build": "tsc -p .",
-    "prepare": "npm run build",
+    "prepare": "node -e \"if (require('node:fs').existsSync('node_modules/typescript/package.json')) process.exit(require('node:child_process').spawnSync(process.execPath, [process.env.npm_execpath, 'run', 'build'], { stdio: 'inherit' }).status ?? 1)\"",
     "lint": "tsc --noEmit",
     "test": "vitest --run",
     "help": "npm run-script zl -- --version && npm run-script zl -- --help",
