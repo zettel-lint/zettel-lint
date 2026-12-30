@@ -32,20 +32,65 @@ export abstract class Collector {
       return content;
     }
 
-    const mask = (quoted: string): string => quoted.replace(/[^\r\n]/g, " ");
+    // Fast-path: skip all stripping if none of the trigger characters exist
+    const hasBacktick = content.includes("`");
+    const hasFence = hasBacktick && content.includes("```") || content.includes("~~~");
+    const hasBlockquote = content.includes(">");
+    const hasDoubleQuote = content.includes('"');
+    const hasSingleQuote = content.includes("'");
+
+    if (!hasFence && !hasBacktick && !hasBlockquote && !hasDoubleQuote && !hasSingleQuote) {
+      return content;
+    }
+
+    const mask = (quoted: string): string => {
+      if (!quoted.includes("\n") && !quoted.includes("\r")) {
+        return " ".repeat(quoted.length);
+      }
+      let out = "";
+      let start = 0;
+      for (let i = 0; i < quoted.length; i++) {
+        const ch = quoted.charCodeAt(i);
+        if (ch === 10 || ch === 13) { // \n or \r
+          if (i > start) out += " ".repeat(i - start);
+          out += quoted[i];
+          start = i + 1;
+        }
+      }
+      if (start < quoted.length) out += " ".repeat(quoted.length - start);
+      return out;
+    };
+
     const frontmatterMatch = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/;
     const frontmatter = frontmatterMatch.exec(content);
     const body = frontmatter ? content.slice(frontmatter[0].length) : content;
-    const strippedBody = this.stripQuotedBody(body, mask);
-    return frontmatter ? content.slice(0, frontmatter[0].length) + strippedBody : strippedBody;
+    const strippedBody = this.stripQuotedBody(body, mask, hasFence, hasBacktick, hasBlockquote, hasDoubleQuote, hasSingleQuote);
+
+    return frontmatter ? frontmatter[0] + strippedBody : strippedBody;
   }
 
-  private stripQuotedBody(content: string, mask: (quoted: string) => string): string {
-    let stripped = this.stripFencedCodeBlocks(content, mask);
-    stripped = this.stripInlineCodeSpans(stripped, mask);
-    stripped = stripped.replace(/^[ \t]*>.*$/gm, mask);
-    stripped = stripped.replace(/"[^"\r\n]*"/g, mask);
-    stripped = stripped.replace(/(?:^|[\s([{<])'[^'\r\n]*'(?=[\s,.;:!?)]|$)/g, mask);
+  private stripQuotedBody(
+    content: string,
+    mask: (quoted: string) => string,
+    hasFence: boolean,
+    hasBacktick: boolean,
+    hasBlockquote: boolean,
+    hasDoubleQuote: boolean,
+    hasSingleQuote: boolean,
+  ): string {
+    let stripped = hasFence ? this.stripFencedCodeBlocks(content, mask) : content;
+    if (hasBacktick) {
+      stripped = this.stripInlineCodeSpans(stripped, mask);
+    }
+    if (hasBlockquote) {
+      stripped = stripped.replace(/^[ \t]*>.*$/gm, mask);
+    }
+    if (hasDoubleQuote) {
+      stripped = stripped.replace(/"[^"\r\n]*"/g, mask);
+    }
+    if (hasSingleQuote) {
+      stripped = stripped.replace(/(?:^|[\s([<{])'[^'\r\n]*'(?=[\s,.;:!?)]|$)/g, mask);
+    }
     return stripped;
   }
 
@@ -63,12 +108,17 @@ export abstract class Collector {
       result += content.slice(index, fenceStart.start);
       let cursor = fenceStart.end;
       let end = content.length;
+
       while (cursor < content.length) {
         const nextNewline = content.indexOf("\n", cursor);
         const lineEnd = nextNewline === -1 ? content.length : nextNewline;
         const line = content.slice(cursor, lineEnd);
         const closeMatch = line.match(/^([ \t]*)(`{3,}|~{3,})([ \t]*)$/);
-        if (closeMatch && closeMatch[2][0] === fenceStart.fence[0] && closeMatch[2].length >= fenceStart.fence.length) {
+        if (
+          closeMatch &&
+          closeMatch[2][0] === fenceStart.fence[0] &&
+          closeMatch[2].length >= fenceStart.fence.length
+        ) {
           end = lineEnd === content.length ? content.length : lineEnd + 1;
           break;
         }
@@ -96,13 +146,16 @@ export abstract class Collector {
       result += content.slice(index, codeStart);
       const openerLength = this.countRepeated(content, codeStart, "`");
       let closeIndex = -1;
+
       for (let i = codeStart + openerLength; i < content.length; i++) {
-        if (content[i] === "`") {
+        if (content.charCodeAt(i) === 96) { // `
           const closerLength = this.countRepeated(content, i, "`");
           if (closerLength >= openerLength) {
             closeIndex = i + closerLength;
             break;
           }
+          // Skip past the entire non-matching backtick run to avoid O(n^2) re-counting
+          i += closerLength - 1;
         }
       }
 
