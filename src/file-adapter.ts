@@ -30,26 +30,49 @@ export class NodeFileAdapter implements FileAdapter {
 
   async listFiles(include?: SearchPattern[], exclude?: SearchPattern[]): Promise<FilePath[]> {
     const patterns = include?.length ? include : [toSearchPattern("**/*")];
+    const ignore: SearchPattern[] = [];
+    const fallbackExclude: SearchPattern[] = [];
+    for (const rawPattern of exclude ?? []) {
+      const pattern = toSearchPattern(rawPattern);
+      // glob's Ignore class re-parses serialized pattern strings, which loses backslash-escaped braces.
+      if (pattern.includes("\\{") || pattern.includes("\\}")) {
+        fallbackExclude.push(pattern);
+      } else {
+        ignore.push(pattern);
+      }
+    }
+
     const included = new Set<string>();
     for (const pattern of patterns) {
-      for (const filepath of await glob(toSearchPattern(pattern), { cwd: this.root, nodir: true })) {
+      for (const filepath of await glob(toSearchPattern(pattern), {
+        cwd: this.root,
+        nodir: true,
+        ignore: ignore.length ? ignore : undefined,
+      })) {
         included.add(filepath.split(path.sep).join("/"));
       }
     }
 
-    const excluded = new Set<string>();
-    for (const pattern of exclude ?? []) {
-      for (const filepath of await glob(toSearchPattern(pattern), { cwd: this.root, nodir: true })) {
-        excluded.add(filepath.split(path.sep).join("/"));
+    let candidatePaths: string[];
+    if (fallbackExclude.length > 0) {
+      const excluded = new Set<string>();
+      for (const pattern of fallbackExclude) {
+        for (const filepath of await glob(pattern, { cwd: this.root, nodir: true })) {
+          excluded.add(filepath.split(path.sep).join("/"));
+        }
       }
+      candidatePaths = [];
+      for (const filepath of included) {
+        if (!excluded.has(filepath)) {
+          candidatePaths.push(filepath);
+        }
+      }
+    } else {
+      candidatePaths = Array.from(included);
     }
 
-    const candidatePaths: string[] = [];
-    for (const filepath of included) {
-      if (!excluded.has(filepath)) {
-        candidatePaths.push(filepath);
-      }
-    }
+    if (candidatePaths.length === 0) return [];
+    const realRoot = await fs.realpath(this.root);
 
     // Bound concurrent containment and file checks while preserving discovery order.
     const fileConcurrency = 16;
@@ -60,7 +83,7 @@ export class NodeFileAdapter implements FileAdapter {
           const relativePath = toFilePath(filepath);
           let absolutePath: string;
           try {
-            absolutePath = await this.resolveContained(relativePath);
+            absolutePath = await this.resolveContainedPath(this.absolutePath(relativePath), realRoot);
           } catch (error) {
             if (error instanceof UnresolvedSymlinkError) {
               return null;
@@ -84,24 +107,28 @@ export class NodeFileAdapter implements FileAdapter {
   }
 
   async readFile(filepath: FilePath): Promise<string> {
-    return await fs.readFile(await this.resolveContained(filepath), "utf8");
+    const absolutePath = this.absolutePath(filepath);
+    const realRoot = await fs.realpath(this.root);
+    return await fs.readFile(await this.resolveContainedPath(absolutePath, realRoot), "utf8");
   }
 
   async writeFile(filepath: FilePath, content: string): Promise<void> {
     const absolutePath = this.absolutePath(filepath);
     const parent = path.dirname(absolutePath);
-    await this.resolveContainedPath(parent, true);
+    const realRoot = await fs.realpath(this.root);
+    await this.resolveContainedPath(parent, realRoot, true);
     await fs.mkdir(parent, { recursive: true });
-    await this.resolveContainedPath(parent);
-    await this.resolveContainedPath(absolutePath, true);
+    await this.resolveContainedPath(parent, realRoot);
+    await this.resolveContainedPath(absolutePath, realRoot, true);
     await fs.writeFile(absolutePath, content, "utf8");
   }
 
   async mkdir(dirpath: FilePath): Promise<void> {
     const absolutePath = this.absolutePath(dirpath);
-    await this.resolveContainedPath(absolutePath, true);
+    const realRoot = await fs.realpath(this.root);
+    await this.resolveContainedPath(absolutePath, realRoot, true);
     await fs.mkdir(absolutePath, { recursive: true });
-    await this.resolveContainedPath(absolutePath);
+    await this.resolveContainedPath(absolutePath, realRoot);
   }
 
   private absolutePath(filepath: FilePath): string {
@@ -113,12 +140,7 @@ export class NodeFileAdapter implements FileAdapter {
     return absolutePath;
   }
 
-  private async resolveContained(filepath: FilePath): Promise<string> {
-    return await this.resolveContainedPath(this.absolutePath(filepath));
-  }
-
-  private async resolveContainedPath(target: string, allowMissing = false): Promise<string> {
-    const realRoot = await fs.realpath(this.root);
+  private async resolveContainedPath(target: string, realRoot: string, allowMissing = false): Promise<string> {
     let current = target;
     while (true) {
       try {

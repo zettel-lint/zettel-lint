@@ -22,12 +22,13 @@
     "start": "nodemon --watch 'src/**/*.ts' --exec tsx src/cli/zl.ts",
     "create": "npm run build && npm run test",
     "build": "tsc -p .",
+    "prepare": "node -e \"if (require('node:fs').existsSync('node_modules/typescript/package.json')) process.exit(require('node:child_process').spawnSync(process.execPath, [process.env.npm_execpath, 'run', 'build'], { stdio: 'inherit' }).status ?? 1)\"",
     "lint": "tsc --noEmit",
     "test": "vitest --run",
     "help": "npm run-script zl -- --version && npm run-script zl -- --help",
     "refresh": "rm -rf ./node_modules ./package-lock.json && npm install",
     "zl": "tsx src/cli/zl.ts",
-    "postbuild": "cp src/*.mustache lib && mkdir -p lib/tests/unit/input && cp src/tests/unit/input/*.md lib/tests/unit/input && mkdir -p lib/tests/system && cp -r src/tests/system/** lib/tests/system"
+    "postbuild": "node --input-type=module -e \"import fs from 'node:fs'; for (const f of fs.readdirSync('src')) if (f.endsWith('.mustache')) fs.copyFileSync('src/' + f, 'lib/' + f); fs.mkdirSync('lib/tests/unit/input', { recursive: true }); for (const f of fs.readdirSync('src/tests/unit/input')) if (f.endsWith('.md')) fs.copyFileSync('src/tests/unit/input/' + f, 'lib/tests/unit/input/' + f); fs.mkdirSync('lib/tests/system', { recursive: true }); fs.cpSync('src/tests/system', 'lib/tests/system', { recursive: true });\""
   },
   "repository": {
     "type": "git",

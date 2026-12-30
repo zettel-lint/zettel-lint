@@ -1,4 +1,4 @@
-import type { Collector } from "./collectors/Collector.js";
+import { Collector } from "./collectors/Collector.js";
 import { ContextCollector } from "./collectors/ContextCollector.js";
 import { TagCollector } from "./collectors/TagCollector.js";
 import { TaskCollector } from "./collectors/TaskCollector.js";
@@ -20,11 +20,13 @@ const TITLE_REGEX = /^(?:title:|#) (.*)$/m;
 
 export async function collectFromFile(filename: FilePath, program: ZlIndexOptions, adapter: FileAdapter): Promise<fileWikiLinks> {
   const contents = await adapter.readFile(filename);
+  const ignoreQuoted = program?.ignoreQuoted !== false;
+  const processedContents = ignoreQuoted ? Collector.stripQuoted(contents) : contents;
   const matchData: { [collector: string]: string[] } = {};
   // Performance optimization: Use indexed loop to eliminate callback allocation per file
   for (let i = 0; i < collectors.length; i++) {
     const collector = collectors[i];
-    matchData[collector.dataName] = collector.collector(filename, contents, program);
+    matchData[collector.dataName] = collector.collector(filename, processedContents, program, ignoreQuoted);
   }
 
   // Performance optimization: Use lastIndexOf/slice instead of .split() array allocations

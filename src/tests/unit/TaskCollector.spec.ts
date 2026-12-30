@@ -101,6 +101,18 @@ test('empty file has no tasks', () => {
     expect(sut.collector("test.md", content, { ignoreQuoted: false, taskDisplay: "by-file" })).toContain("[ ] Valid Task");
   });
 
+  test('does not backtrack catastrophically on large masked code blocks or lines', () => {
+    const sut = new TaskCollector();
+    const fencedBlock = "```js\n" + "const x = 1; // [ ] ignored task padding\n".repeat(250) + "```\n";
+    const longInlineCode = "`" + "a".repeat(30000) + "`\n";
+    const content = `* [ ] Valid Task\n${fencedBlock}${longInlineCode}`;
+    const start = performance.now();
+    const result = sut.collector("test.md", content, { ignoreQuoted: true, taskDisplay: "by-file" });
+    const elapsedMs = performance.now() - start;
+    expect(result).toEqual(["[ ] Valid Task"]);
+    expect(elapsedMs).toBeLessThan(1000);
+  });
+
   test('formats tasks grouped by filename', () => {
     const sut = new TaskCollector();
     const formatMethod = (sut as unknown as { formatGroupByFilename: (refs: unknown[]) => string }).formatGroupByFilename.bind(sut);
