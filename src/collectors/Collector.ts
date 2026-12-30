@@ -116,7 +116,8 @@ export abstract class Collector {
       while (cursor < content.length) {
         const nextNewline = content.indexOf("\n", cursor);
         const lineEnd = nextNewline === -1 ? content.length : nextNewline;
-        const line = content.slice(cursor, lineEnd);
+        const matchEnd = lineEnd > cursor && content.charCodeAt(lineEnd - 1) === 13 ? lineEnd - 1 : lineEnd;
+        const line = content.slice(cursor, matchEnd);
         const closeMatch = line.match(/^([ \t]*)(`{3,}|~{3,})([ \t]*)$/);
         if (
           closeMatch &&
@@ -180,7 +181,8 @@ export abstract class Collector {
     while (index < content.length) {
       const newlineIndex = content.indexOf("\n", index);
       const lineEnd = newlineIndex === -1 ? content.length : newlineIndex;
-      const line = content.slice(index, lineEnd);
+      const matchEnd = lineEnd > index && content.charCodeAt(lineEnd - 1) === 13 ? lineEnd - 1 : lineEnd;
+      const line = content.slice(index, matchEnd);
       const match = line.match(/^([ \t]*)(`{3,}|~{3,})(.*)$/);
       if (match) {
         return { start: index, end: lineEnd === content.length ? content.length : lineEnd + 1, fence: match[2] };

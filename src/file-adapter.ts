@@ -23,6 +23,7 @@ class UnresolvedSymlinkError extends Error {
 
 export class NodeFileAdapter implements FileAdapter {
   private readonly root: string;
+  private realRootPromise?: Promise<string>;
 
   constructor(root: string = process.cwd()) {
     this.root = path.resolve(root);
@@ -30,25 +31,45 @@ export class NodeFileAdapter implements FileAdapter {
 
   async listFiles(include?: SearchPattern[], exclude?: SearchPattern[]): Promise<FilePath[]> {
     const patterns = include?.length ? include : [toSearchPattern("**/*")];
+    const ignore: SearchPattern[] = [];
+    const fallbackExclude: SearchPattern[] = [];
+    for (const rawPattern of exclude ?? []) {
+      const pattern = toSearchPattern(rawPattern);
+      // glob's Ignore class re-parses serialized pattern strings, which loses backslash-escaped braces.
+      if (pattern.includes("\\{") || pattern.includes("\\}")) {
+        fallbackExclude.push(pattern);
+      } else {
+        ignore.push(pattern);
+      }
+    }
+
     const included = new Set<string>();
     for (const pattern of patterns) {
-      for (const filepath of await glob(toSearchPattern(pattern), { cwd: this.root, nodir: true })) {
+      for (const filepath of await glob(toSearchPattern(pattern), {
+        cwd: this.root,
+        nodir: true,
+        ignore: ignore.length ? ignore : undefined,
+      })) {
         included.add(filepath.split(path.sep).join("/"));
       }
     }
 
-    const excluded = new Set<string>();
-    for (const pattern of exclude ?? []) {
-      for (const filepath of await glob(toSearchPattern(pattern), { cwd: this.root, nodir: true })) {
-        excluded.add(filepath.split(path.sep).join("/"));
+    let candidatePaths: string[];
+    if (fallbackExclude.length > 0) {
+      const excluded = new Set<string>();
+      for (const pattern of fallbackExclude) {
+        for (const filepath of await glob(pattern, { cwd: this.root, nodir: true })) {
+          excluded.add(filepath.split(path.sep).join("/"));
+        }
       }
-    }
-
-    const candidatePaths: string[] = [];
-    for (const filepath of included) {
-      if (!excluded.has(filepath)) {
-        candidatePaths.push(filepath);
+      candidatePaths = [];
+      for (const filepath of included) {
+        if (!excluded.has(filepath)) {
+          candidatePaths.push(filepath);
+        }
       }
+    } else {
+      candidatePaths = Array.from(included);
     }
 
     // Bound concurrent containment and file checks while preserving discovery order.
@@ -117,8 +138,18 @@ export class NodeFileAdapter implements FileAdapter {
     return await this.resolveContainedPath(this.absolutePath(filepath));
   }
 
+  private getRealRoot(): Promise<string> {
+    if (!this.realRootPromise) {
+      this.realRootPromise = fs.realpath(this.root).catch((error) => {
+        this.realRootPromise = undefined;
+        throw error;
+      });
+    }
+    return this.realRootPromise;
+  }
+
   private async resolveContainedPath(target: string, allowMissing = false): Promise<string> {
-    const realRoot = await fs.realpath(this.root);
+    const realRoot = await this.getRealRoot();
     let current = target;
     while (true) {
       try {

@@ -339,7 +339,8 @@ describe("FileAdapter contract and integration", () => {
       for (let offset = 0; offset < paths.length; offset += 16) {
         const batchEnd = Math.min(offset + 16, paths.length);
         await vi.waitFor(() => expect(pending).toHaveLength(batchEnd));
-        expect(realpathSpy.mock.calls.filter((args: unknown[]) => args[0] === root)).toHaveLength(batchEnd);
+        expect(realpathSpy.mock.calls.filter((args: unknown[]) => args[0] === root)).toHaveLength(1);
+        expect(realpathSpy.mock.calls.filter((args: unknown[]) => args[0] !== root)).toHaveLength(batchEnd);
         // Finish all but one check in reverse order; the next batch must still wait.
         await Promise.all(pending.slice(offset + 1, batchEnd).reverse().map((finish) => finish()));
         expect(completed).toBe(batchEnd - 1);
