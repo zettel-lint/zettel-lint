@@ -56,6 +56,48 @@ test("encodes Markdown link targets without encoding directory separators or @",
   });
 
   expect(file.uripath).toBe("Project%20@%20work/Notes%20%231%3F/Progress%2050%25%20@%20work.md");
+  expect(file.urifilename).toBe("Progress%2050%25%20%40%20work.md");
+  expect(decodeURIComponent(file.uripath!)).toBe(filename);
+});
+
+test("encodes a trailing closing parenthesis in Markdown link destinations", async () => {
+  const filename = toFilePath("Project @ work/50%) #1.md");
+  const file = await collectFromFile(filename, options, {
+    listFiles: async () => [filename],
+    readFile: async () => "# 50% #1",
+    writeFile: async () => {},
+  });
+
+  expect(file.uripath).toBe("Project%20@%20work/50%25%29%20%231.md");
+  expect(file.urifilename).toBe("50%25%29%20%231.md");
+  expect(decodeURIComponent(file.uripath!)).toBe(filename);
+});
+
+test("encodes opening, closing, and balanced parentheses in link destinations", async () => {
+  const filename = toFilePath("Project (2026)/(draft) Note (1).md");
+  const file = await collectFromFile(filename, options, {
+    listFiles: async () => [filename],
+    readFile: async () => "# Note (1)",
+    writeFile: async () => {},
+  });
+
+  expect(file.uripath).toBe("Project%20%282026%29/%28draft%29%20Note%20%281%29.md");
+  expect(file.urifilename).toBe("%28draft%29%20Note%20%281%29.md");
+  expect(file.uripath).not.toMatch(/[()]/);
+  expect(decodeURIComponent(file.uripath!)).toBe(filename);
+});
+
+test("encodes literal percent sequences in filenames instead of treating them as existing entities", async () => {
+  const filename = toFilePath("notes/a%20c%40work.md");
+  const file = await collectFromFile(filename, options, {
+    listFiles: async () => [filename],
+    readFile: async () => "# Percent",
+    writeFile: async () => {},
+  });
+
+  expect(file.uripath).toBe("notes/a%2520c%2540work.md");
+  expect(file.urifilename).toBe("a%2520c%2540work.md");
+  expect(decodeURIComponent(file.uripath!)).toBe(filename);
 });
 
 test("strips quoted content once per file across all collectors", async () => {
