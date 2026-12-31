@@ -46,7 +46,9 @@ export class Templator {
                         id: refId,
                         title: refId,
                         filename: refId,
+                        urifilename: encodeURIComponent(refId),
                         fullpath: undefined,
+                        uripath: undefined,
                         data: [],
                         bag: [note]
                     }))
