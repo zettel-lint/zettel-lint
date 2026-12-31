@@ -85,15 +85,27 @@ export class Templator {
                 if (!this.notes || this.notes.length === 0) return [];
                 // Performance optimization: Fast string slicing instead of regex replace
                 const referencedIds = new Set<string>();
+                const noteIds = new Set<string>();
                 for (let i = 0; i < this.notes.length; i++) {
-                    const refs = this.notes[i].matchData["Links"];
+                    const id = this.notes[i].id;
+                    if (id !== undefined) noteIds.add(id);
+                }
+                for (let i = 0; i < this.notes.length; i++) {
+                    const note = this.notes[i];
+                    const refs = note.matchData["Links"];
                     if (refs) {
+                        let linksToKnownNote = false;
                         for (let j = 0; j < refs.length; j++) {
                             const refId = refs[j];
                             const start = refId.startsWith('[') ? 1 : 0;
                             const end = refId.endsWith(']') ? refId.length - 1 : refId.length;
-                            referencedIds.add(start < end ? refId.substring(start, end) : refId);
+                            const targetId = start < end ? refId.substring(start, end) : refId;
+                            referencedIds.add(targetId);
+                            if (noteIds.has(targetId)) linksToKnownNote = true;
                         }
+                        // Sources that link to a known note appear as backlinks (bag), so
+                        // templates using {{#references}} need their definitions too.
+                        if (linksToKnownNote && note.id !== undefined) referencedIds.add(note.id);
                     }
                 }
                 // Performance optimization: Replace .filter closure allocation with indexed loop (~10-15% faster)

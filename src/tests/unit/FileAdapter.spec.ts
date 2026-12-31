@@ -106,6 +106,24 @@ describe("FileAdapter contract and integration", () => {
     expect(memory.createdDirs).toEqual(new Set());
   });
 
+  it("exposes full source note metadata for backlinks through the indexer pipeline", async () => {
+    const memory = new MemoryFileAdapter();
+    memory.files.set(toFilePath("notes/source.md"), "# Source title\n\nSee [00000002].");
+    memory.files.set(toFilePath("notes/00000002-target.md"), "# Target title\n\nNo links");
+    memory.files.set(
+      toFilePath("template.mustache"),
+      "{{#Links}}{{#value}}{{id}}=>{{#backlinks}}{{title}}@{{{fullpath}}};{{/backlinks}}{{^backlinks}}none;{{/backlinks}}{{/value}}{{/Links}}|refs:{{#references}}{{id}}@{{{fullpath}}};{{/references}}",
+    );
+
+    await indexer(indexOptions(), memory);
+
+    // bag still exposes the source ID, backlinks expose its metadata, and references
+    // include the source note even though nothing links to it.
+    expect(memory.files.get(toFilePath("references.md"))).toBe(
+      "source=>none;00000002=>Source title@notes/source.md;|refs:source@notes/source.md;00000002@notes/00000002-target.md;",
+    );
+  });
+
   it("runs fixNotes with an in-memory adapter", async () => {
     const memory = new MemoryFileAdapter();
     memory.files.set(toFilePath("note.md"), "# My Note\n[author:: Alice]");
