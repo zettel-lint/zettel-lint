@@ -169,25 +169,82 @@ function sortableDate(d: Date | string) : string {
   return dateStr.replace(/[^0-9]/g,"").substring(0,14);
 }
 
+const SENSITIVE_QUERY_PARAM = /^(?:key|api_key|token|access_token|secret|auth|password|signature|sig|credential|awsaccesskeyid|x-amz-.+|x-goog-.+)$/i;
+
+function isSensitiveQueryParam(name: string): boolean {
+  const decodedName = new URLSearchParams(`${name}=`).keys().next().value || "";
+  return SENSITIVE_QUERY_PARAM.test(decodedName);
+}
+
+function trailingProseDelimiters(value: string): string {
+  // Keep trailing unmatched closing prose delimiters (and trailing punctuation)
+  // outside the secret while redacting balanced quotes, parens, and brackets inside it.
+  const punctMatch = value.match(/([:.,;!?]+)$/);
+  const punct = punctMatch ? punctMatch[1] : "";
+  const body = punct ? value.slice(0, -punct.length) : value;
+
+  let parens = 0;
+  let brackets = 0;
+  let singleQuotes = 0;
+  let doubleQuotes = 0;
+  for (const ch of body) {
+    if (ch === "(") parens++;
+    else if (ch === ")") parens--;
+    else if (ch === "[") brackets++;
+    else if (ch === "]") brackets--;
+    else if (ch === "'") singleQuotes++;
+    else if (ch === '"') doubleQuotes++;
+  }
+
+  let end = body.length;
+  while (end > 0) {
+    const ch = body[end - 1];
+    if (ch === ")" && parens < 0) {
+      parens++;
+      end--;
+    } else if (ch === "]" && brackets < 0) {
+      brackets++;
+      end--;
+    } else if (ch === "'" && singleQuotes % 2 === 1 && body[0] !== "'") {
+      singleQuotes--;
+      end--;
+    } else if (ch === '"' && doubleQuotes % 2 === 1 && body[0] !== '"') {
+      doubleQuotes--;
+      end--;
+    } else {
+      break;
+    }
+  }
+
+  const delimiters = body.slice(end);
+  return delimiters ? `${delimiters}${punct}` : "";
+}
+
+function sanitizeAttachmentUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    new URL(trimmed);
+  } catch {
+    return sanitizeErrorUrl(rawUrl);
+  }
+  const match = /^([a-z][a-z0-9+.-]*:\/\/)([^/?#\\]*)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(trimmed);
+  if (!match) {
+    return sanitizeErrorUrl(rawUrl);
+  }
+  const [, scheme, authority, pathname, query = "", hash = ""] = match;
+  // Redact userinfo through the last '@' and preserve raw encoding of non-secret params.
+  const safeAuthority = authority.replace(/^.+@/, "[REDACTED]@");
+  const safeQuery = query.replace(/([?&])([^=&]+)=([^&]*)/g, (m, separator: string, name: string) =>
+    isSensitiveQueryParam(name) ? `${separator}${name}=[REDACTED]` : m);
+  return `${scheme}${safeAuthority}${pathname}${safeQuery}${hash}`;
+}
+
 function sanitizeErrorUrl(msg: string): string {
-  // Match query values without consuming surrounding prose or Markdown delimiters.
-  return msg.replace(/([a-z][a-z0-9+.-]*:\/\/)[^/?#\s@]+@/gi, "$1[REDACTED]@")
-    .replace(/([?&])([^=&#\s"'<>()[\]]+)=([^&#\s"'<>[\]]*)/g, (match, separator, name, value: string) => {
-      const decodedName = new URLSearchParams(`${name}=`).keys().next().value || "";
-      const sensitive = /^(?:key|api_key|token|access_token|secret|auth|password|signature|sig|credential|awsaccesskeyid|x-amz-.+|x-goog-.+)$/i;
-      if (!sensitive.test(decodedName)) return match;
-      // Keep unmatched trailing ')' delimiters from surrounding error text.
-      // Parentheses within the value (including balanced trailing ones) are secret.
-      let balance = 0;
-      for (const char of value) {
-        if (char === '(') balance++;
-        if (char === ')') balance--;
-      }
-      const suffix = value.match(/(\)+)([:.,;!?]?)$/);
-      const trailing = suffix?.[1].length || 0;
-      const closing = Math.min(trailing, Math.max(0, -balance));
-      const delimiters = ')'.repeat(closing) + (closing ? suffix?.[2] || '' : '');
-      return `${separator}${name}=[REDACTED]${delimiters}`;
+  // Consume complete userinfo including embedded '@', stopping at /, ?, #, or whitespace.
+  return msg.replace(/([a-z][a-z0-9+.-]*:\/\/)[^/?#\s]+@/gi, "$1[REDACTED]@")
+    .replace(/([?&])([^=&#\s"'<>()[\]]+)=([^&#\s<>]*)/g, (match, separator: string, name: string, value: string) => {
+      if (!isSensitiveQueryParam(name)) return match;
+      return `${separator}${name}=[REDACTED]${trailingProseDelimiters(value)}`;
     });
 }
 
@@ -302,7 +359,7 @@ export default class TrelloImport implements BaseImporter {
       const markdownUrl = toMarkdownHttpUrl(attachment.url);
       if (!markdownUrl) {
         if (options.verbose) {
-          console.warn(sanitizeErrorUrl(`Skipping attachment with unsafe or invalid URL: ${attachment.url}`));
+          console.warn(`Skipping attachment with unsafe or invalid URL: ${sanitizeAttachmentUrl(attachment.url)}`);
         }
         continue;
       }
@@ -341,7 +398,7 @@ export default class TrelloImport implements BaseImporter {
       try {
         const response = await fetch(attachment.url);
         if (!response.ok) {
-          throw new Error(`Failed to fetch attachment [${safeName}](${attachment.url}): ${response.status} ${response.statusText}`);
+          throw new Error(`Failed to fetch attachment [${safeName}](${sanitizeAttachmentUrl(attachment.url)}): ${response.status} ${response.statusText}`);
         }
         const data = await response.arrayBuffer();
         while (true) {
@@ -359,7 +416,7 @@ export default class TrelloImport implements BaseImporter {
           }
         }
         if (options.verbose) {
-          console.log(`Writing attachment ${attachment.id} from ${sanitizeErrorUrl(attachment.url)} to ${outputFilename} of type ${attachment.mimeType}`);
+          console.log(`Writing attachment ${attachment.id} from ${sanitizeAttachmentUrl(attachment.url)} to ${outputFilename} of type ${attachment.mimeType}`);
         }
         const encodeSegment = (segment: string) => encodeURIComponent(segment).replace(/[!'()*]/g,
           char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);

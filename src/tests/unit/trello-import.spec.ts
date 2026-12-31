@@ -576,6 +576,43 @@ describe('TrelloImport', () => {
       warn.mockRestore();
     });
 
+    test('redacts userinfo with embedded @ in invalid URL warnings', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const url = 'ftp://user:private@tail@example.com/file';
+
+      await importer.saveAttachments('/output/', { ...options, verbose: true }, [createAttachmentInfo({ url })]);
+
+      expect(warn).toHaveBeenCalledWith('Skipping attachment with unsafe or invalid URL: ftp://[REDACTED]@example.com/file');
+      expect(warn.mock.calls.flat().join(' ')).not.toMatch(/private|tail/);
+      expect(fetch).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    test.each([
+      ["https://example.com/file?password='private-secret'&download=1", 'https://example.com/file?password=[REDACTED]&download=1'],
+      ['https://example.com/file?token=private[tail]&download=1', 'https://example.com/file?token=[REDACTED]&download=1'],
+      ['https://example.com/file?password=private"quoted"tail&download=1', 'https://example.com/file?password=[REDACTED]&download=1'],
+    ])('structurally redacts attachment URL %s on HTTP error and verbose success', async (url: string, redacted: string) => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      vi.mocked(fetch).mockResolvedValueOnce({ ok: false, status: 403, statusText: 'Forbidden' });
+      await importer.saveAttachments('/output/', { ...options, verbose: true }, [createAttachmentInfo({ url })]);
+
+      expect(log).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(expect.stringContaining(`](${redacted}): 403 Forbidden`));
+      expect(error.mock.calls.flat().join(' ')).not.toMatch(/private|secret|tail|quoted|\[REDACTED\]\[REDACTED\]/);
+
+      vi.mocked(fetch).mockResolvedValueOnce({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
+      vi.mocked(fs.writeFile).mockResolvedValueOnce(undefined);
+      await importer.saveAttachments('/output/', { ...options, verbose: true }, [createAttachmentInfo({ url })]);
+
+      expect(log).toHaveBeenCalledWith(expect.stringContaining(`from ${redacted} to `));
+      expect(log.mock.calls.flat().join(' ')).not.toMatch(/private|secret|tail|quoted/);
+      log.mockRestore();
+      error.mockRestore();
+    });
+
     test('continues on error and logs to console', async () => {
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       vi.mocked(fetch).mockRejectedValueOnce(new Error('Network error'));
@@ -1211,15 +1248,28 @@ describe('TrelloImport', () => {
       ['https://example.com?password=private@tail', 'https://example.com?password=[REDACTED]'],
       ['https://example.com?password=private)tail', 'https://example.com?password=[REDACTED]'],
       ['https://example.com?password=private(tail)', 'https://example.com?password=[REDACTED]'],
+      ["https://example.com?password='private'", 'https://example.com?password=[REDACTED]'],
+      ['https://example.com?token=private[tail]', 'https://example.com?token=[REDACTED]'],
       ['https://example.com/path@host?password=private', 'https://example.com/path@host?password=[REDACTED]'],
       ['https://example.com#user@host', 'https://example.com#user@host'],
       ['custom+scheme://user:private@host/file', 'custom+scheme://[REDACTED]@host/file'],
+      ['ftp://user:private@tail@example.com/file', 'ftp://[REDACTED]@example.com/file'],
       ['https://example.com user@host', 'https://example.com user@host'],
     ])('redacts download error URL %s', async (url: string, redacted: string) => {
       vi.mocked(fetch).mockRejectedValueOnce(new Error(`Request (${url}): 401 Unauthorized`));
 
       await expect(TrelloImport.downloadBoardJson({ boardIdOrName: 'abc12345', apiKey: 'test-key' }))
         .rejects.toThrow(`Request (${redacted}): 401 Unauthorized`);
+    });
+
+    test.each([
+      ['Request "https://example.com?password=private": 401 Unauthorized', 'Request "https://example.com?password=[REDACTED]": 401 Unauthorized'],
+      ['Request [https://example.com?token=private[tail]]: 401 Unauthorized', 'Request [https://example.com?token=[REDACTED]]: 401 Unauthorized'],
+    ])('preserves closing prose delimiters in download error %s', async (message: string, expected: string) => {
+      vi.mocked(fetch).mockRejectedValueOnce(new Error(message));
+
+      await expect(TrelloImport.downloadBoardJson({ boardIdOrName: 'abc12345', apiKey: 'test-key' }))
+        .rejects.toThrow(expected);
     });
 
     test('downloads board by valid ID', async () => {
