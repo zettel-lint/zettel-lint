@@ -499,7 +499,7 @@ describe('TrelloImport', () => {
       expect(result).toEqual([]);
     });
 
-    test.each(['http failure', 'network error', 'non-Error rejection'])('redacts attachment logs for %s', async (failure: string) => {
+    test.each(['http failure', 'network error', 'non-Error rejection'])('redacts attachment error logs for %s', async (failure: string) => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => {});
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
       const url = 'https://private-user:private-password@example.com/file?api%5Fkey=private-key&access_token=private-token&X-Amz-Signature=private-signature&download=1';
@@ -515,17 +515,16 @@ describe('TrelloImport', () => {
       expect(fetch).toHaveBeenCalledWith(url);
       expect(result).toEqual([]);
       expect(fs.writeFile).not.toHaveBeenCalled();
-      for (const spy of [log, error]) {
-        const message = spy.mock.calls.flat().join(' ');
-        expect(message).not.toMatch(/private-(?:user|password|key|token|signature)/);
-        expect(message).toContain('api%5Fkey=[REDACTED]&access_token=[REDACTED]&X-Amz-Signature=[REDACTED]&download=1');
-      }
+      expect(log).not.toHaveBeenCalled();
+      const message = error.mock.calls.flat().join(' ');
+      expect(message).not.toMatch(/private-(?:user|password|key|token|signature)/);
+      expect(message).toContain('api%5Fkey=[REDACTED]&access_token=[REDACTED]&X-Amz-Signature=[REDACTED]&download=1');
       expect(error.mock.calls[0][0]).toContain('403 Forbidden');
       log.mockRestore();
       error.mockRestore();
     });
 
-    test.each(['private@tail', 'private)tail', 'private(tail)'])('redacts complete attachment query value %s', async (value: string) => {
+    test.each(['private@tail', 'private)tail', 'private(tail)'])('redacts complete attachment query value %s on error and success', async (value: string) => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => {});
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
       const url = `https://example.com?password=${value}`;
@@ -534,13 +533,36 @@ describe('TrelloImport', () => {
       await importer.saveAttachments('/output/', { ...options, verbose: true }, [createAttachmentInfo({ url })]);
 
       expect(fetch).toHaveBeenCalledWith(url);
-      expect(log).toHaveBeenCalledWith(expect.stringContaining('https://example.com?password=[REDACTED] to '));
+      expect(log).not.toHaveBeenCalled();
       expect(error).toHaveBeenCalledWith(expect.stringContaining('Request (https://example.com?password=[REDACTED]): 401 Unauthorized'));
-      for (const spy of [log, error]) {
-        expect(spy.mock.calls.flat().join(' ')).not.toMatch(/private|tail/);
-      }
+      expect(error.mock.calls.flat().join(' ')).not.toMatch(/private|tail/);
+
+      vi.mocked(fetch).mockResolvedValueOnce({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
+      vi.mocked(fs.writeFile).mockResolvedValueOnce(undefined);
+
+      await importer.saveAttachments('/output/', { ...options, verbose: true }, [createAttachmentInfo({ url })]);
+
+      expect(log).toHaveBeenCalledWith(expect.stringContaining('https://example.com?password=[REDACTED] to '));
+      expect(log.mock.calls.flat().join(' ')).not.toMatch(/private|tail/);
       log.mockRestore();
       error.mockRestore();
+    });
+
+    test('redacts credentials in verbose attachment log on success', async () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const url = 'https://private-user:private-password@example.com/file?api%5Fkey=private-key&access_token=private-token&X-Amz-Signature=private-signature&download=1';
+      vi.mocked(fetch).mockResolvedValueOnce({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
+      vi.mocked(fs.writeFile).mockResolvedValueOnce(undefined);
+
+      const result = await importer.saveAttachments('/output/', { ...options, verbose: true }, [createAttachmentInfo({ url })]);
+
+      expect(fetch).toHaveBeenCalledWith(url);
+      expect(fs.writeFile).toHaveBeenCalled();
+      expect(result).toHaveLength(1);
+      const message = log.mock.calls.flat().join(' ');
+      expect(message).not.toMatch(/private-(?:user|password|key|token|signature)/);
+      expect(message).toContain('api%5Fkey=[REDACTED]&access_token=[REDACTED]&X-Amz-Signature=[REDACTED]&download=1');
+      log.mockRestore();
     });
 
     test('redacts credentials in invalid URL warnings', async () => {

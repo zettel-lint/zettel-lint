@@ -359,7 +359,7 @@ export default class TrelloImport implements BaseImporter {
           }
         }
         if (options.verbose) {
-          console.log(`Writing attachment ${attachment.id} from ${attachment.url} to ${outputFilename} of type ${attachment.mimeType}`);
+          console.log(`Writing attachment ${attachment.id} from ${sanitizeErrorUrl(attachment.url)} to ${outputFilename} of type ${attachment.mimeType}`);
         }
         const encodeSegment = (segment: string) => encodeURIComponent(segment).replace(/[!'()*]/g,
           char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
