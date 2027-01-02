@@ -114,7 +114,7 @@ export class TaskCollector extends RegexCollector {
 	// OR
 	// Find lines with a todo.txt style +project-reference
 	readonly regex =
-		/(?:^[\s]*[*\-\d]?[\s]*((?:(?:\[ \])|(?:\([A-Z]\))).*)$)|(?:^.*[ ^]\+\d{8,14}.*$)/gm;
+		/(?:^[ \t]*(?:[*\-\d][ \t]*)?((?:(?:\[ \])|(?:\([A-Z]\))).*)$)|(?:^.*[ ^]\+\d{8,14}.*$)/gm;
 
 	public collect(content: string): string[] {
 		return super.collect(content);
