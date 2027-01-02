@@ -178,6 +178,35 @@ describe("FileAdapter contract and integration", () => {
     }
   });
 
+  it("follows a retargeted configured root between operations", async () => {
+    const parent = await mkdtemp(path.join(os.tmpdir(), "zettel-lint-retargeted-root-"));
+    try {
+      const first = path.join(parent, "first");
+      const second = path.join(parent, "second");
+      const root = path.join(parent, "root");
+      const note = toFilePath("note.md");
+      await fs.mkdir(first);
+      await fs.mkdir(second);
+      await writeFile(path.join(first, note), "first");
+      await writeFile(path.join(second, note), "second");
+      await symlink(first, root, "junction");
+
+      const adapter = new NodeFileAdapter(root);
+      expect(await adapter.readFile(note)).toBe("first");
+
+      await fs.unlink(root);
+      await symlink(second, root, "junction");
+      expect(await adapter.readFile(note)).toBe("second");
+      expect(await adapter.listFiles([toSearchPattern("*.md")])).toEqual([note]);
+      await adapter.mkdir(toFilePath("nested"));
+      await adapter.writeFile(toFilePath("nested/new.md"), "new");
+      expect(await readFile(path.join(second, "nested/new.md"), "utf8")).toBe("new");
+      await expect(stat(path.join(first, "nested"))).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
+  });
+
   it("skips dangling symlinks when listing but rejects reads and writes through them", async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "zettel-lint-dangling-"));
     try {
@@ -339,7 +368,8 @@ describe("FileAdapter contract and integration", () => {
       for (let offset = 0; offset < paths.length; offset += 16) {
         const batchEnd = Math.min(offset + 16, paths.length);
         await vi.waitFor(() => expect(pending).toHaveLength(batchEnd));
-        expect(realpathSpy.mock.calls.filter((args: unknown[]) => args[0] === root)).toHaveLength(batchEnd);
+        expect(realpathSpy.mock.calls.filter((args: unknown[]) => args[0] === root)).toHaveLength(1);
+        expect(realpathSpy.mock.calls.filter((args: unknown[]) => args[0] !== root)).toHaveLength(batchEnd);
         // Finish all but one check in reverse order; the next batch must still wait.
         await Promise.all(pending.slice(offset + 1, batchEnd).reverse().map((finish) => finish()));
         expect(completed).toBe(batchEnd - 1);

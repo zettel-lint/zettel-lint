@@ -38,4 +38,12 @@ To refresh index:
 * `npm i`
 * `npm run-script zl -- -r ../ -i "../zle/**" -r ../references.md`
 
+```markdown
+# This is a code block
+
+- [ ] Inside a code block, tasks are ignored
+
+Inside a code block, #tags are ignored
+```
+
 See [example journal](https://github.com/zettel-lint/example) for the style of repo this could be used on.
