@@ -47,4 +47,5 @@ describe("IdToWikiLinksRule", () => {
     expect(rule.fix("[1234567] [12345678] [123456789012345]", "notes/source.md"))
       .toBe("[1234567] [[12345678-target-note]] [123456789012345]");
   });
+
 });

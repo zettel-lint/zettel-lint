@@ -9,11 +9,13 @@ describe("zl-fix system test", () => {
     const testDir = __dirname;
     const packageDir = join(testDir, "../../../..");
     const inputDir = join(testDir, "inputs");
-    const outputDir = join(testDir, "outputs");
+    const outputDir = join(testDir, "outputs/zl-fix");
 
-    const command = `npm run-script zl -- fix -v --move --rules trailing-newline inline-properties-to-frontmatter --property-filter "^inline$"` +
+    const command = `npm run-script zl -- fix -v --move` +
       ` --path "${inputDir}"` +
-      ` --output-dir "${outputDir}"`;
+      ` --output-dir "${outputDir}"` +
+      ` --rules trailing-newline inline-properties-to-frontmatter` +
+      ` --property-filter "^inline$"`;
       
     execSync(command, { cwd: packageDir });
   });
@@ -24,12 +26,14 @@ describe("zl-fix system test", () => {
     ["formatFrontmatterWithRegex.md"],
   ])("should generate a %s file matching the expected output, ignoring timestamps", (filename: string) => {
   const expectedOutputFile = join(__dirname, "expected", filename);
-  const outputFile = join(__dirname, "outputs", filename);
+  const outputFile = join(__dirname, "outputs/zl-fix", filename);
 
     const expectedContent = readFileSync(expectedOutputFile, "utf8")
+      .replace(/\r\n/g, "\n")
       .replace(/created: .*/g, "created: <ignored>")
       .replace(/modified: .*/g, "modified: <ignored>");
     const actualContent = readFileSync(outputFile, "utf8")
+      .replace(/\r\n/g, "\n")
       .replace(/created: .*/g, "created: <ignored>")
       .replace(/modified: .*/g, "modified: <ignored>");
 

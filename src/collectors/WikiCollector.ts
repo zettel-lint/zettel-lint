@@ -4,6 +4,7 @@ import { RegexCollector } from "./RegexCollector.js";
 export class WikiCollector extends RegexCollector {
   public extractAll(files: fileWikiLinks[]): Map<string, formatData[]> {
     const result = new Map<string, formatData[]>();
+    const aliases = new Map<string, formatData[]>();
     if (!files) return result;
 
     // Performance optimization: Avoid intermediate filter/map array allocations and
@@ -14,6 +15,14 @@ export class WikiCollector extends RegexCollector {
         const baseData = super.extractData(ref);
         const dataItem: formatData = { ...baseData, bag: [] };
         result.set(ref.id, [dataItem]);
+        aliases.set(ref.id, [dataItem]);
+        if (ref.wikiname) {
+          aliases.set(ref.wikiname, [dataItem]);
+        }
+        if (ref.filename) {
+          const filenameStem = ref.filename.replace(/\.md$/, "");
+          aliases.set(filenameStem, [dataItem]);
+        }
       }
     }
 
@@ -23,7 +32,7 @@ export class WikiCollector extends RegexCollector {
     // Performance optimization: Replace nested .forEach closures with indexed loops
     // and hoist Map lookups outside inner loops.
     for (const [k, v] of bag) {
-      const targetItems = result.get(k);
+      const targetItems = aliases.get(k) ?? result.get(k);
       if (targetItems) {
         for (let i = 0; i < targetItems.length; i++) {
           const data = targetItems[i];
@@ -50,8 +59,16 @@ export class WikiCollector extends RegexCollector {
     for (let i = 0; i < references.length; i++) {
       const r = references[i];
       const linksStr = r.data && r.data.length > 0 ? r.data.join(",") : "No links";
-      const backlinks = backList[`[${r.id ?? ""}]`];
-      const backlinksStr = backlinks ? backlinks.join(",") : "No backlinks";
+      const backlinkKeys = new Set([r.wikiname, r.filename?.replace(/\.md$/, ""), r.id]);
+      const backlinks: string[] = [];
+      for (const key of backlinkKeys) {
+        if (!key) continue;
+        const matches = backList[key];
+        if (matches) {
+          for (const match of matches) backlinks.push(match);
+        }
+      }
+      const backlinksStr = backlinks.length > 0 ? backlinks.join(",") : "No backlinks";
       if (i > 0) {
         result += "\n";
       }

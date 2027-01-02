@@ -7,6 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { Collector } from '../../collectors/Collector';
 import { formatData } from '../../types';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 // Dummy Collector for testing
 class DummyCollector extends Collector {
@@ -313,6 +314,37 @@ title: References
       const notes = [{id: 'n3', wikiname: 'n3', filename: './n3.md', urifilename: 'n3.md', title: 'Title (with) parens', fullpath: '', uripath: 'n3.md',   matchData: {}}];
       const sut = new Templator(notes);
       expect(sut.render("{{#notes}}{{{`title}}}{{/notes}}")).toBe("Title &lpar;with&rpar; parens");
+    });
+
+    test('escapes resolved labels in every references section while retaining numeric aliases', () => {
+      const note = {
+        id: '12345678',
+        wikiname: '12345678-note[part]',
+        filename: '12345678-note[part].md',
+        urifilename: '12345678-note%5Bpart%5D.md',
+        linkId: '12345678-note[part]',
+        linkKey: '[12345678-note[part]]',
+        numericLinkKey: '[12345678]',
+        fullpath: '',
+        uripath: '12345678-note%5Bpart%5D.md',
+        title: 'Title [part]',
+        matchData: {},
+      };
+      const sut = new Templator([note]);
+      const link = { ...note, data: ['source'], bag: ['backlink'] };
+      sut.viewProps.Links = [{ value: [link] }];
+      sut.viewProps.Contexts = [{ key: '@context', value: [link] }];
+      sut.viewProps.Tags = [{ key: '#tag', value: [link] }];
+      sut.viewProps.Tasks = [{ key: '[ ] task', value: [link] }];
+
+      const result = sut.render(readFileSync(new URL('../../references.md.mustache', import.meta.url), 'utf8'));
+
+      expect(result).toContain('[Title \\[part\\]][12345678-note\\[part\\]]');
+      expect(result).toContain('[12345678-note\\[part\\]]: 12345678-note%5Bpart%5D.md');
+      expect(result).toContain('[12345678]: 12345678-note%5Bpart%5D.md');
+      expect(result).toContain('@context => [Title \\[part\\]][12345678-note\\[part\\]]');
+      expect(result).toContain('#tag => [Title \\[part\\]][12345678-note\\[part\\]]');
+      expect(result).toContain('[ ] task => [Title \\[part\\]][12345678-note\\[part\\]]');
     });
 
     test('should filter orphans correctly', () => {
