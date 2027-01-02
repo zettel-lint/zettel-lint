@@ -20,6 +20,12 @@ export class formatData {
   data: string[] = [];
   // biome-ignore lint/suspicious/noExplicitAny: bag contains arbitrary note objects
   bag: any[] = [];
+  /**
+   * Source notes that link to this note, with full note metadata. Populated by
+   * WikiCollector.extractAll() and deduplicated by source ID. `bag` keeps the
+   * backward-compatible string IDs, including one entry per link.
+   */
+  backlinks?: fileWikiLinks[];
 }
 
 /**

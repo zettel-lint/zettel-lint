@@ -46,7 +46,7 @@
             <thead><tr><th>Value</th><th>Use</th></tr></thead>
             <tbody>
               <tr><td><code>notes</code></td><td>Every Markdown file found by the indexer.</td></tr>
-              <tr><td><code>references</code></td><td>Notes that are referenced by at least one link.</td></tr>
+              <tr><td><code>references</code></td><td>Notes that are referenced by at least one link, plus source notes that link to a known note (so backlink reference definitions resolve).</td></tr>
               <tr><td><code>Orphans</code> / <code>orphans</code></td><td>Links that do not match a note ID.</td></tr>
               <tr><td><code>created</code></td><td>ISO 8601 render creation time.</td></tr>
               <tr><td><code>modified</code></td><td>ISO 8601 render modification time.</td></tr>
@@ -80,7 +80,7 @@
           <p>Collector sections are grouped collections. Each section has a <code>key</code> and a <code>value</code> array of note objects.</p>
 
           <h3 id="links">Links</h3>
-          <p>Collects numeric Zettelkasten IDs such as <code>[202612181137]</code> and wiki links such as <code>[[reading-notes]]</code>. Each value item includes <code>data</code> for outgoing links and <code>bag</code> for backlinks.</p>
+          <p>Collects numeric Zettelkasten IDs such as <code>[202612181137]</code> and wiki links such as <code>[[reading-notes]]</code>. Each value item includes <code>data</code> for outgoing links, <code>bag</code> for backlink IDs (as strings, one per link), and <code>backlinks</code> for the deduplicated source note objects with full note metadata.</p>
           <pre><code>## Links
 
 {{#Links}}
@@ -88,7 +88,8 @@
 {{#value}}
 - [{{title}}][{{id}}] in `{{filename}}`
   - Outgoing: {{#data}}{{.}}{{/data}}
-  - Backlinks: {{#bag}}{{.}}, {{/bag}}
+  - Backlink IDs: {{#bag}}{{.}}, {{/bag}}
+  - Backlink notes: {{#backlinks}}[{{title}}]({{{fullpath}}}), {{/backlinks}}
 {{/value}}
 {{/Links}}</code></pre>
 

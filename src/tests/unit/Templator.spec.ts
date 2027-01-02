@@ -183,9 +183,9 @@ title: References
     expect(sut.render("{{#notes}}[{{id}}]: {{{filename}}} ({{title}}){{/notes}}", new Date("2021-01-01"), new Date("2021-01-01"))).toBe("[README]: ./README.md (Readme)");
   });
 
-  test('templator can create filter reference links to only those that are used', () => {
+  test('templator references include linked-to notes and the notes that link to them', () => {
     var sut = new Templator([{id: 'README', wikiname: 'README', filename: './README.md', urifilename: 'README.md', title: 'Readme', fullpath:'', uripath: 'README.md', matchData:{}},{id: 'linkToREADME', wikiname: 'linkToREADME', filename: './LinkToREADME.md', urifilename: 'LinkToREADME.md', title: 'Link to Readme', fullpath:'', uripath: 'LinkToREADME.md', matchData:{'Links': ['README']}}]);
-    expect(sut.render("{{#references}}[{{id}}]: {{{filename}}} ({{title}}){{/references}}", new Date("2021-01-01"), new Date("2021-01-01"))).toBe("[README]: ./README.md (Readme)");
+    expect(sut.render("{{#references}}[{{id}}]: {{{filename}}} ({{title}}){{/references}}", new Date("2021-01-01"), new Date("2021-01-01"))).toBe("[README]: ./README.md (Readme)[linkToREADME]: ./LinkToREADME.md (Link to Readme)");
   });
 
   test('templator can create wiki links', () => {
@@ -329,14 +329,25 @@ title: References
       expect(result).not.toContain("c:");
     });
 
-    test('should render references (notes that are referenced)', () => {
+    test('should render references (linked-to notes and their source notes)', () => {
       const notes = [
         {id: 'a', wikiname: 'a', filename: './a.md', urifilename: 'a.md', title: 'A', fullpath: '', uripath: 'a.md', matchData: {}},
         {id: 'b', wikiname: 'b', filename: './b.md', urifilename: 'b.md', title: 'B', fullpath: '', uripath: 'b.md', matchData: {'Links': ['a']} as {[collector: string]: string[]}},
       ];
       const sut = new Templator(notes);
-      // Only 'a' is referenced
-      expect(sut.render("{{#references}}{{id}},{{/references}}")).toBe("a,");
+      // 'a' is linked to, and 'b' links to a known note so it appears as a backlink.
+      expect(sut.render("{{#references}}{{id}},{{/references}}")).toBe("a,b,");
+    });
+
+    test('references should include source notes without incoming links but not orphan-only sources', () => {
+      const notes = [
+        {id: 'target', wikiname: 'target', filename: 'target.md', urifilename: 'target.md', title: 'Target', fullpath: 'notes/target.md', uripath: 'notes/target.md', matchData: {} as {[collector: string]: string[]}},
+        {id: 'source', wikiname: 'source', filename: 'source.md', urifilename: 'source.md', title: 'Source', fullpath: 'notes/source.md', uripath: 'notes/source.md', matchData: {'Links': ['[target]']}},
+        {id: 'orphan-source', wikiname: 'orphan-source', filename: 'orphan-source.md', urifilename: 'orphan-source.md', title: 'Orphan Source', fullpath: 'notes/orphan-source.md', uripath: 'notes/orphan-source.md', matchData: {'Links': ['[missing]']}}
+      ];
+      const sut = new Templator(notes);
+      const result = sut.render("{{#references}}[{{id}}]: {{{fullpath}}} ({{title}})\n{{/references}}");
+      expect(result).toBe("[target]: notes/target.md (Target)\n[source]: notes/source.md (Source)\n");
     });
 
     test('should support custom collectors and expose their data', () => {
@@ -478,7 +489,8 @@ title: References
       ];
       const sut = new Templator(notes as any);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
-      expect(result).toBe("target,");
+      // The target is linked to, and the source appears in its backlink bag.
+      expect(result).toBe("target,source,");
     });
 
     test('references should handle empty matchData', () => {
@@ -1338,7 +1350,7 @@ title: References
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}[{{id}}]{{/references}}");
-      expect(result).toBe("[note-with-dashes]");
+      expect(result).toBe("[note-with-dashes][linker]");
     });
 
     test('should handle orphans when note id contains brackets', () => {
@@ -1473,8 +1485,8 @@ title: References
       ];
       const sut = new Templator(notes);
       const result = sut.render("{{#references}}{{id}},{{/references}}");
-      // Should include target (both formats reference it after bracket removal)
-      expect(result).toBe("target,");
+      // Both formats reference the target after bracket removal; the sources are included too.
+      expect(result).toBe("target,source1,source2,");
     });
 
     test('should handle queryCount across multiple renders', () => {

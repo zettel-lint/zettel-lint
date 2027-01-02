@@ -163,7 +163,7 @@ For the indexer, there is a `{{#notes}}` collection with all notes, as well as a
 
 Each collector looks for specific features:
 
-* the WikiCollector looks for `[[wiki]]` `[Markdown](example.com)` and footnote local references and populates the `{{#Links}}` collection, where each file has outgoing links in the `{{#data}}` collection and incoming links in the `{{#bag}}` collection
+- the WikiCollector looks for `[[wiki]]` `[Markdown](example.com)` and footnote local references and populates the `{{#Links}}` collection, where each file has outgoing links in the `{{#data}}` collection, incoming link IDs in the `{{#bag}}` collection, and the deduplicated source notes for those backlinks in the `{{#backlinks}}` collection
 * the TagCollector looks for #hashtag and +project references, and populates the `{{#Tags}}` collection
 * the TaskCollector looks for `[ ] Tasks` or `(A) todo.txt style`, and populates the `{{#Tasks}}` collection
 * the OrphanCollector looks for all wiki links with a URL, and populates the `{{#Orphans}}` collection
