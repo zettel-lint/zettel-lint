@@ -1,5 +1,7 @@
 # Feature Ferret's Journal
 
+## Critical Architecture Learnings
+
 Critical architecture learnings and patterns discovered during Feature Ferret investigations.
 
 ## 2026-11-07 - Task priority and due date sorting in TaskCollector
