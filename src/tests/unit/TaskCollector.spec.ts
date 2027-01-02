@@ -42,6 +42,77 @@ test('empty file has no tasks', () => {
     expect(sut.collect("- [X] First Task").toString()).toHaveLength(0);
   });
 
+  test('sorts tasks by priority and then by due date', () => {
+    const sut = new TaskCollector();
+    (sut as unknown as { programArgs: { taskDisplay: string } }).programArgs = { taskDisplay: "by-priority" };
+    const refs = [
+      {
+        id: 'doc1',
+        filename: 'doc1.md',
+        title: 'Doc 1',
+        fullpath: '/doc1.md',
+        data: [
+          '[ ] Checklist without due date',
+          '(B) Task B due:2026-05-01',
+          '(A) Task A late due:2026-09-01',
+          '(A) Task A early due:2026-01-01',
+          '(A) Task A without due date',
+          '[ ] Checklist with due date due:2026-02-01',
+        ],
+      },
+    ];
+    const output = (sut as unknown as { format: (refs: unknown[]) => string }).format(refs);
+    const lines = output.trim().split('\n').filter((l: string) => l.trim().length > 0).map((l: string) => l.replace(/^\*\s*/, ''));
+    expect(lines).toEqual([
+      '(A) Task A early due:2026-01-01 +doc1 => [Doc 1][doc1]',
+      '(A) Task A late due:2026-09-01 +doc1 => [Doc 1][doc1]',
+      '(A) Task A without due date +doc1 => [Doc 1][doc1]',
+      '(B) Task B due:2026-05-01 +doc1 => [Doc 1][doc1]',
+      '[ ] Checklist with due date due:2026-02-01 +doc1 => [Doc 1][doc1]',
+      '[ ] Checklist without due date +doc1 => [Doc 1][doc1]',
+    ]);
+  });
+
+  test('priority formatting ignores dates in filenames and reference links', () => {
+    const sut = new TaskCollector();
+    sut.collector('', '', { taskDisplay: 'by-priority' });
+    const output = sut.formatter([
+      { id: 'due:2018-01-01', filename: 'due:2020-01-01.md', urifilename: 'due%202020-01-01.md', title: 'due:2019-01-01',
+        fullpath: '', uripath: '', wikiname: '', matchData: { Tasks: ['(A) Alpha undated'] } },
+      { id: 'dated', filename: 'dated.md', urifilename: 'dated.md', title: 'Dated', fullpath: '', uripath: '', wikiname: '',
+        matchData: { Tasks: ['(A) Zulu due:2026-02-01'] } },
+    ]);
+    expect(output.indexOf('* (A) Zulu')).toBeLessThan(output.indexOf('* (A) Alpha'));
+    expect(output).toContain('(A) Alpha undated +due:2020-01-01 => [due:2019-01-01][due:2018-01-01]');
+  });
+
+  test('respects ignoreQuoted option when enabled via collector', () => {
+    var sut = new TaskCollector();
+    const content = `
+* [ ] Valid Task
+\`\`\`
+* [ ] Codeblock Task
+\`\`\`
+> * [ ] Quoted Block Task
+"- [ ] Double Quoted Task"
+'- [ ] Single Quoted Task'
+`;
+    expect(sut.collector("test.md", content, { ignoreQuoted: true, taskDisplay: "by-file" })).toEqual(["[ ] Valid Task"]);
+    expect(sut.collector("test.md", content, { ignoreQuoted: false, taskDisplay: "by-file" })).toContain("[ ] Valid Task");
+  });
+
+  test('does not backtrack catastrophically on large masked code blocks or lines', () => {
+    const sut = new TaskCollector();
+    const fencedBlock = "```js\n" + "const x = 1; // [ ] ignored task padding\n".repeat(250) + "```\n";
+    const longInlineCode = "`" + "a".repeat(30000) + "`\n";
+    const content = `* [ ] Valid Task\n${fencedBlock}${longInlineCode}`;
+    const start = performance.now();
+    const result = sut.collector("test.md", content, { ignoreQuoted: true, taskDisplay: "by-file" });
+    const elapsedMs = performance.now() - start;
+    expect(result).toEqual(["[ ] Valid Task"]);
+    expect(elapsedMs).toBeLessThan(1000);
+  });
+
   test('formats tasks grouped by filename', () => {
     const sut = new TaskCollector();
     const formatMethod = (sut as unknown as { formatGroupByFilename: (refs: unknown[]) => string }).formatGroupByFilename.bind(sut);

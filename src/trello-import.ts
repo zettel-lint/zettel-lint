@@ -170,6 +170,85 @@ function sortableDate(d: Date | string) : string {
   return dateStr.replace(/[^0-9]/g,"").substring(0,14);
 }
 
+const SENSITIVE_QUERY_PARAM = /^(?:key|api_key|token|access_token|secret|auth|password|signature|sig|credential|awsaccesskeyid|x-amz-.+|x-goog-.+)$/i;
+
+function isSensitiveQueryParam(name: string): boolean {
+  const decodedName = new URLSearchParams(`${name}=`).keys().next().value || "";
+  return SENSITIVE_QUERY_PARAM.test(decodedName);
+}
+
+function trailingProseDelimiters(value: string): string {
+  // Keep trailing unmatched closing prose delimiters (and trailing punctuation)
+  // outside the secret while redacting balanced quotes, parens, and brackets inside it.
+  const punctMatch = value.match(/([:.,;!?]+)$/);
+  const punct = punctMatch ? punctMatch[1] : "";
+  const body = punct ? value.slice(0, -punct.length) : value;
+
+  let parens = 0;
+  let brackets = 0;
+  let singleQuotes = 0;
+  let doubleQuotes = 0;
+  for (const ch of body) {
+    if (ch === "(") parens++;
+    else if (ch === ")") parens--;
+    else if (ch === "[") brackets++;
+    else if (ch === "]") brackets--;
+    else if (ch === "'") singleQuotes++;
+    else if (ch === '"') doubleQuotes++;
+  }
+
+  let end = body.length;
+  while (end > 0) {
+    const ch = body[end - 1];
+    if (ch === ")" && parens < 0) {
+      parens++;
+      end--;
+    } else if (ch === "]" && brackets < 0) {
+      brackets++;
+      end--;
+    } else if (ch === "'" && singleQuotes % 2 === 1 && body[0] !== "'") {
+      singleQuotes--;
+      end--;
+    } else if (ch === '"' && doubleQuotes % 2 === 1 && body[0] !== '"') {
+      doubleQuotes--;
+      end--;
+    } else {
+      break;
+    }
+  }
+
+  const delimiters = body.slice(end);
+  return delimiters ? `${delimiters}${punct}` : "";
+}
+
+function sanitizeAttachmentUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    new URL(trimmed);
+  } catch {
+    return sanitizeErrorUrl(rawUrl);
+  }
+  const match = /^([a-z][a-z0-9+.-]*:\/\/)([^/?#\\]*)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(trimmed);
+  if (!match) {
+    return sanitizeErrorUrl(rawUrl);
+  }
+  const [, scheme, authority, pathname, query = "", hash = ""] = match;
+  // Redact userinfo through the last '@' and preserve raw encoding of non-secret params.
+  const safeAuthority = authority.replace(/^.+@/, "[REDACTED]@");
+  const safeQuery = query.replace(/([?&])([^=&]+)=([^&]*)/g, (m, separator: string, name: string) =>
+    isSensitiveQueryParam(name) ? `${separator}${name}=[REDACTED]` : m);
+  return `${scheme}${safeAuthority}${pathname}${safeQuery}${hash}`;
+}
+
+function sanitizeErrorUrl(msg: string): string {
+  // Consume complete userinfo including embedded '@', stopping at /, ?, #, or whitespace.
+  return msg.replace(/([a-z][a-z0-9+.-]*:\/\/)[^/?#\s]+@/gi, "$1[REDACTED]@")
+    .replace(/([?&])([^=&#\s"'<>()[\]]+)=([^&#\s<>]*)/g, (match, separator: string, name: string, value: string) => {
+      if (!isSensitiveQueryParam(name)) return match;
+      return `${separator}${name}=[REDACTED]${trailingProseDelimiters(value)}`;
+    });
+}
+
 /**
  * Returns content for a single-quoted YAML scalar, without surrounding quotes.
  * Doubles apostrophes and replaces each run of CR/LF characters with one space.
@@ -188,11 +267,16 @@ export type TrelloOptions = ImportOptions & {
 
 export default class TrelloImport implements BaseImporter {
   private static async fetchJsonOrThrow(url: string, context: string): Promise<any> {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch ${context}: ${response.status} ${response.statusText}`);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch ${context}: ${response.status} ${response.statusText}`);
+      }
+      return await response.json();
+    } catch (error: any) {
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new Error(sanitizeErrorUrl(msg));
     }
-    return response.json();
   }
 
   /**
@@ -284,7 +368,7 @@ export default class TrelloImport implements BaseImporter {
       const markdownUrl = toMarkdownHttpUrl(attachment.url);
       if (!markdownUrl) {
         if (options.verbose) {
-          console.warn(`Skipping attachment with unsafe or invalid URL: ${attachment.url}`);
+          console.warn(`Skipping attachment with unsafe or invalid URL: ${sanitizeAttachmentUrl(attachment.url)}`);
         }
         continue;
       }
@@ -323,7 +407,7 @@ export default class TrelloImport implements BaseImporter {
       try {
         const response = await fetch(attachment.url);
         if (!response.ok) {
-          throw new Error(`Failed to fetch attachment [${safeName}](${attachment.url}): ${response.status} ${response.statusText}`);
+          throw new Error(`Failed to fetch attachment [${safeName}](${sanitizeAttachmentUrl(attachment.url)}): ${response.status} ${response.statusText}`);
         }
         const data = await response.arrayBuffer();
         while (true) {
@@ -341,7 +425,7 @@ export default class TrelloImport implements BaseImporter {
           }
         }
         if (options.verbose) {
-          console.log(`Writing attachment ${attachment.id} from ${attachment.url} to ${outputFilename} of type ${attachment.mimeType}`);
+          console.log(`Writing attachment ${attachment.id} from ${sanitizeAttachmentUrl(attachment.url)} to ${outputFilename} of type ${attachment.mimeType}`);
         }
         const encodeSegment = (segment: string) => encodeURIComponent(segment).replace(/[!'()*]/g,
           char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -354,7 +438,8 @@ export default class TrelloImport implements BaseImporter {
         }
         filenames.push(`![${safeName}](${markdownFilename})`);
       } catch (error) {
-        console.error("Could not write file " + outputFilename + " because " + error);
+        const msg = error instanceof Error ? error.message : String(error);
+        console.error(sanitizeErrorUrl("Could not write file " + outputFilename + " because " + msg));
       }
     }
     return filenames;
