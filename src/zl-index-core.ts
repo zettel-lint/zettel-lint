@@ -18,6 +18,11 @@ export type FileErrorHandler = (filepath: FilePath, error: unknown) => boolean;
 // avoiding per-file RegExp allocations and unnecessary full-document scans.
 const TITLE_REGEX = /^(?:title:|#) (.*)$/m;
 
+// encodeURIComponent leaves parentheses unescaped, but bare CommonMark link
+// destinations end at an unbalanced parenthesis. Encode them for link targets.
+const encodeDestinationSegment = (segment: string): string =>
+  encodeURIComponent(segment).replace(/[()]/g, char => (char === "(" ? "%28" : "%29"));
+
 export async function collectFromFile(filename: FilePath, program: ZlIndexOptions, adapter: FileAdapter): Promise<fileWikiLinks> {
   const contents = await adapter.readFile(filename);
   const ignoreQuoted = program?.ignoreQuoted !== false;
@@ -42,9 +47,9 @@ export async function collectFromFile(filename: FilePath, program: ZlIndexOption
   return {
     id: idFromFilename(filename),
     filename: name,
-    urifilename: encodeURIComponent(name),
+    urifilename: encodeDestinationSegment(name),
     fullpath: filename,
-    uripath: filename.split("/").map(segment => encodeURIComponent(segment).replace(/%40/g, "@")).join("/"),
+    uripath: filename.split("/").map(segment => encodeDestinationSegment(segment).replace(/%40/g, "@")).join("/"),
     wikiname: name ? name.slice(0, -3) : name,
     title: capturedTitle && capturedTitle.length > 0 ? capturedTitle : fallbackTitle,
     matchData,
